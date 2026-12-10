@@ -1,0 +1,22 @@
+name: Problem with a skill
+description: A skill did something wrong or did not work
+labels: [bug]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin and version
+      placeholder: launch-film 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you asked, what happened, what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Agent and version, operating system, versions of the tools the skill needs

@@ -1,0 +1,20 @@
+name: New skill proposal
+description: Propose a skill for the marketplace
+labels: [skill-proposal]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: The job it does, end to end
+    validations:
+      required: true
+  - type: textarea
+    id: tested
+    attributes:
+      label: Where it was tested on a real task
+    validations:
+      required: true
+  - type: textarea
+    id: deps
+    attributes:
+      label: Tools and third party files it needs, with their licenses
