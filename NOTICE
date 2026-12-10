@@ -1,0 +1,27 @@
+wimo-skills
+Copyright 2026 William Monroy (https://github.com/william-monroy)
+
+This product includes software and documentation developed by William Monroy.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Attribution required. If you redistribute this work or a derivative of it (a copy, a fork, a
+modified skill, a skill pack or plugin that includes it), keep this NOTICE file and the copyright
+lines, and credit the original in your documentation as:
+
+    Based on wimo-skills by William Monroy (https://github.com/william-monroy/wimo-skills)
+
+Files you change must carry a notice saying you changed them (Apache License 2.0, section 4).
+The names "wimo" and "wimo-skills" and the author's name are not licensed for use to endorse
+or promote derived products (section 6).
+
+What you make with these skills (videos, documents, code) is yours; no attribution is needed in
+those outputs.
+
+Third party components included in this repository keep their own licenses:
+
+- plugins/launch-film/skills/launch-film/assets/template/assets/film/fonts:
+  Archivo, Newsreader and JetBrains Mono, SIL Open Font License 1.1 (OFL-*.txt beside the fonts).
+
+Not included, installed by the user from npm under their own licenses: HyperFrames
+(Apache-2.0) and GSAP (GSAP Standard License, https://gsap.com/standard-license).
+No footage, music or images from stock libraries are redistributed.
