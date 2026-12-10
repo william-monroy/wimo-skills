@@ -1,0 +1,72 @@
+# wimo-skills
+
+Open source agent skills by [William Monroy](https://github.com/william-monroy), packaged as a
+Claude Code plugin marketplace. Each skill is a tested, end to end process with its own scripts,
+templates and review checklists, versioned on its own.
+
+The skills follow the open [Agent Skills](https://agentskills.io) format (a folder with a
+`SKILL.md`), so they also work in other agents that read that format.
+
+## Install
+
+In Claude Code:
+
+```sh
+claude plugin marketplace add william-monroy/wimo-skills
+claude plugin install launch-film@wimo-skills
+```
+
+Or from inside a session: `/plugin marketplace add william-monroy/wimo-skills`, then pick a plugin
+in `/plugin`. On a machine without a GitHub SSH key, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` first.
+
+To receive new versions, turn on auto-update for `wimo-skills` under **Marketplaces** in
+`/plugin`, or run `claude plugin marketplace update wimo-skills`.
+
+Without Claude Code, copy a skill folder (for example
+`plugins/launch-film/skills/launch-film`) into the skills folder your agent reads.
+
+## Catalogue
+
+| Plugin | Version | What it does |
+| --- | --- | --- |
+| [`launch-film`](plugins/launch-film) | 0.1.0 | A vertical launch film (1080x1920, 60 to 75 s) cut to music for any product: script formula, licensed footage, beat measurement, an EDL, a three stage ffmpeg and HyperFrames render, review rounds |
+
+## How it is organized
+
+```text
+.claude-plugin/marketplace.json     the catalogue Claude Code reads
+plugins/<plugin>/
+  .claude-plugin/plugin.json        name, version, author, license
+  README.md                         what it does, requirements, usage
+  CHANGELOG.md                      one entry per version
+  skills/<skill>/SKILL.md           the skill, with references/, scripts/ and assets/
+templates/skill-plugin/             the starting point for a new plugin
+scripts/validate.py                 the checks CI runs on every change
+```
+
+Every plugin carries its own semantic version in `plugin.json`. Releases are tagged
+`<plugin>--v<version>` (for example `launch-film--v0.1.0`), the convention Claude Code uses to
+resolve plugin versions, and the repository gets a `vX.Y.Z` release when the catalogue changes.
+
+## Contributing
+
+Ideas, fixes and new skills are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md): it has the
+checklist every skill must pass and the steps to add one from `templates/skill-plugin`. Run
+`python3 scripts/validate.py` and `claude plugin validate . --strict` before you open a pull
+request.
+
+## License and attribution
+
+Licensed under the [Apache License 2.0](LICENSE) with a [NOTICE](NOTICE) that must travel with
+the work. You may use, change and share these skills, including commercially, as long as you keep
+the copyright and NOTICE, mark the files you change, and credit the original:
+
+> Based on wimo-skills by William Monroy (https://github.com/william-monroy/wimo-skills)
+
+What you make with the skills (videos, documents, code) is yours, with no attribution required.
+Third party parts keep their own licenses, listed in [NOTICE](NOTICE).
+
+## Security
+
+Skills can run scripts on your machine. Read a skill before you install it, from this or any
+marketplace. To report a problem, see [SECURITY.md](SECURITY.md).
