@@ -1,0 +1,14 @@
+{
+  "name": "my-plugin",
+  "displayName": "My Plugin",
+  "version": "0.1.0",
+  "description": "One sentence: the job this plugin does, end to end",
+  "author": {
+    "name": "Your Name",
+    "url": "https://github.com/your-handle"
+  },
+  "homepage": "https://github.com/william-monroy/wimo-skills/tree/main/plugins/my-plugin",
+  "repository": "https://github.com/william-monroy/wimo-skills",
+  "license": "Apache-2.0",
+  "keywords": ["keyword"]
+}
