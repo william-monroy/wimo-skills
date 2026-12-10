@@ -1,0 +1,17 @@
+{
+  "name": "launch-film",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "gsap": "3.13.0",
+    "hyperframes": "0.9.65"
+  },
+  "scripts": {
+    "postinstall": "node scripts/vendor.mjs",
+    "film:bed": "node scripts/film/bed.mjs",
+    "film:overlay": "node scripts/film/overlay.mjs",
+    "film:finish": "node scripts/film/finish.mjs",
+    "film": "node scripts/film/film.mjs",
+    "lint": "HYPERFRAMES_NO_TELEMETRY=1 HYPERFRAMES_SKIP_SKILLS=1 hyperframes lint"
+  }
+}

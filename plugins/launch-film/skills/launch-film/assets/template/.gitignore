@@ -1,0 +1,8 @@
+node_modules/
+renders/
+.hyperframes/
+assets/vendor/
+assets/film/clips/
+assets/film/music/
+assets/film/stills/
+assets/film/edl.js

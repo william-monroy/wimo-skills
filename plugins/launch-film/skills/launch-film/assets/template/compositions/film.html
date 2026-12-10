@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Launch film, overlay</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face { font-family: "FilmArchivo"; src: url("../assets/film/fonts/Archivo-Variable.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; font-display: block; }
+        @font-face { font-family: "FilmNewsreader"; src: url("../assets/film/fonts/Newsreader-Variable.ttf") format("truetype"); font-weight: 200 800; font-display: block; }
+        @font-face { font-family: "FilmMono"; src: url("../assets/film/fonts/JetBrainsMono-Variable.ttf") format("truetype"); font-weight: 100 800; font-display: block; }
+
+        /* Transparent: the footage bed is under this layer, joined in the finish. */
+        #ft-root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+        #ft-root canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        .ft-layer { position: absolute; inset: 0; pointer-events: none; }
+
+        /* The word over the footage: a small white serif, a faint soft shadow, never a box. */
+        #ft-shade { position: absolute; left: 0; top: 0; width: 1100px; height: 760px; margin: -380px 0 0 -550px; border-radius: 50%; opacity: 0; }
+        .ft-word { position: absolute; left: 0; top: 0; white-space: pre; color: #fff; font-family: "FilmNewsreader"; font-weight: 500; font-variation-settings: "opsz" 18; font-optical-sizing: none; font-size: 76px; line-height: 1; letter-spacing: -0.005em; text-shadow: 0 0 26px rgba(0, 0, 0, 0.42), 0 1px 4px rgba(0, 0, 0, 0.34); }
+        .ft-char { display: inline-block; white-space: pre; }
+        #ft-tear { position: absolute; inset: 0; }
+        .ft-band { position: absolute; left: 0; top: 0; }
+
+        /* The label of the texture rush: monospace, white, letter spaced, between slashes. */
+        #ft-label { position: absolute; left: 0; top: 0; white-space: pre; color: #fff; font-family: "FilmMono"; font-weight: 600; font-size: 39px; line-height: 1; letter-spacing: 0.04em; text-shadow: 0 0 12px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.45); opacity: 0; }
+        /* Behind a label on a bright or busy clip: a wide soft dark radial with no edge, never a box. */
+        #ft-lshade { position: absolute; left: 540px; top: 960px; width: 1180px; height: 420px; margin: -210px 0 0 -590px; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, rgba(0,0,0,1), rgba(0,0,0,0.6) 40%, rgba(0,0,0,0) 100%); }
+
+        /* The cards: paper, the wordmark (drawn on the paper canvas), the end line, the address. */
+        #ft-cardtext { position: absolute; inset: 0; color: #1e1d1a; }
+        .ft-line { position: absolute; left: 0; top: 0; white-space: pre; font-family: "FilmNewsreader"; font-weight: 500; font-variation-settings: "opsz" 18; font-optical-sizing: none; font-size: 62px; line-height: 1; letter-spacing: -0.01em; }
+        .ft-name { position: absolute; left: 0; top: 0; white-space: pre; font-family: "FilmArchivo"; font-weight: 700; font-stretch: 100%; font-size: 30px; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; }
+        .ft-sub { position: absolute; left: 0; top: 0; white-space: pre; font-family: "FilmMono"; font-weight: 500; font-size: 30px; line-height: 1; letter-spacing: 0.02em; color: rgba(30, 29, 26, 0.7); }
+      </style>
+      <!--
+        The launch film's overlay: everything that is not footage. Cream cards with the product's
+        wordmark, the words over the footage, the drawn shots (the halftone pointer, the planet),
+        the labels of the texture rush and the end line. Every time comes from the film's EDL
+        (window.FILM_EDL, generated from assets/film/edl.json); this file holds only the look.
+      -->
+      <div id="ft-root" data-composition-id="film" data-width="1080" data-height="1920" data-duration="73.3667">
+        <canvas id="ft-agent" width="1080" height="1920"></canvas>
+        <canvas id="ft-earth" width="1080" height="1920"></canvas>
+        <div id="ft-shade"></div>
+        <div id="ft-word" class="ft-word"></div>
+        <div id="ft-tear"></div>
+        <div id="ft-lshade"></div>
+        <div id="ft-label"></div>
+        <canvas id="ft-paper" width="1080" height="1920"></canvas>
+        <div id="ft-cardtext">
+          <div id="ft-line1" class="ft-line"></div>
+          <div id="ft-line2" class="ft-line"></div>
+          <div id="ft-slot" class="ft-line"></div>
+          <div id="ft-name" class="ft-name"></div>
+          <div id="ft-sub1" class="ft-sub"></div>
+          <div id="ft-sub2" class="ft-sub"></div>
+        </div>
+      </div>
+      <script src="../assets/vendor/gsap.min.js"></script>
+      <script src="../assets/kit/kit.js"></script>
+      <script src="../assets/film/edl.js"></script>
+      <script>
+        (async () => {
+          const LANG = Film.LANG;
+          // EDIT: the copy of the film, per language (see references/structure-and-script.md). The
+          // example is the copy of a shipped film, kept as a worked example; replace all of it. questions: one array per question, one entry per beat
+          // (word key "q.w" in the EDL); labels: one per texture of the rush; line2: [prefix, slot].
+          const COPY = {
+            en: {
+              questions: [
+                ["Can", "an agent", "renew", "the", "passport?"],
+                ["Catch", "the last", "train?"],
+                ["Find", "the", "appointment?"],
+                ["File", "the", "taxes?"],
+                ["Claim", "the", "refund?"],
+                ["Remember", "who", "it is?"],
+                ["Keep", "a", "secret?"],
+                ["Type", "like", "a person?"],
+                ["Learn", "by", "watching?"],
+                ["Know", "when", "to ask?"],
+                ["Wait", "its", "turn?"],
+              ],
+              labels: [
+                "renew-passport", "last-train-home", "dentist-appointment", "tax-return", "refund-claim", "school-enrollment",
+                "monthly-invoices", "visa-status", "library-renewal", "lab-results", "utility-bills", "grant-application",
+                "parcel-tracking", "payroll-export", "permit-status", "expense-report", "insurance-claim", "conference-tickets",
+                "supplier-portal", "grade-sync", "price-watch", "domain-renewal",
+              ],
+              line1: "It was always your turn.",
+              line2: ["Now it's ", "your agent's."],
+            },
+            es: {
+              questions: [
+                ["¿Puede", "un agente", "renovar", "el", "pasaporte?"],
+                ["¿Alcanzar", "el último", "tren?"],
+                ["¿Encontrar", "la", "cita?"],
+                ["¿Declarar", "los", "impuestos?"],
+                ["¿Reclamar", "el", "reembolso?"],
+                ["¿Recordar", "quién", "es?"],
+                ["¿Guardar", "un", "secreto?"],
+                ["¿Escribir", "como", "una persona?"],
+                ["¿Aprender", "con solo", "mirar?"],
+                ["¿Saber", "cuándo", "preguntar?"],
+                ["¿Esperar", "su", "turno?"],
+              ],
+              labels: [
+                "renovar-pasaporte", "ultimo-tren-a-casa", "cita-con-el-dentista", "declaracion-anual", "reclamo-de-reembolso",
+                "inscripcion-escolar", "facturas-del-mes", "estado-de-la-visa", "renovar-biblioteca", "resultados-de-laboratorio",
+                "recibos-de-servicios", "solicitud-de-beca", "rastreo-de-paquete", "exportar-nomina", "estado-del-permiso",
+                "reporte-de-gastos", "reclamo-al-seguro", "boletos-del-congreso", "portal-de-proveedores",
+                "sincronizar-calificaciones", "vigilar-precio", "renovar-dominio",
+              ],
+              line1: "Siempre fue tu turno.",
+              line2: ["Ahora es el de ", "tu agente."],
+            },
+          };
+          // EDIT: the names that cycle in the slot of line 2 (plain text by default; for marks see
+          // references/techniques.md), and the two small lines under the final wordmark.
+          const AGENTS = ["Claude Code", "Codex", "Cursor", "GitHub Copilot CLI", "Gemini CLI"];
+          const SUB = ["your product", "example.com"];
+          const copy = COPY[LANG];
+
+          const EDL = window.FILM_EDL;
+          const SPAN = window.FILM_SPAN || { from: 0, to: EDL.duration };
+          const FPS = EDL.fps;
+          const W = 1080;
+          const H = 1920;
+          const S = EDL.scenes;
+          const PAPER = "#E6E2D3";
+          const INK = "#1E1D1A";
+
+          await Promise.all([
+            document.fonts.load('800 150px "FilmArchivo"'),
+            document.fonts.load('700 30px "FilmArchivo"'),
+            document.fonts.load('500 76px "FilmNewsreader"'),
+            document.fonts.load('600 39px "FilmMono"'),
+          ]);
+
+          // ------------------------------------------------------------------ helpers
+          const $ = (id) => document.getElementById(`ft-${id}`);
+          const clamp01 = (x) => Math.max(0, Math.min(1, x));
+          const lerp = (a, b, p) => a + (b - a) * p;
+          const seg = (t, a, d) => clamp01((t - a) / d);
+          const E = {
+            out: (p) => 1 - (1 - p) ** 3,
+            in: (p) => p ** 3,
+            inOut: (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2),
+            expoIn: (p) => (p <= 0 ? 0 : 2 ** (10 * p - 10)),
+          };
+          const frameOf = (t) => Math.round(t * FPS);
+          /** A hash of two integers in 0..1: the same on every render. */
+          const hash = (a, b) => Film.hash(a | 0, b | 0);
+          /** A seeded generator (mulberry32). */
+          const rng = (seed) => () => {
+            seed = (seed + 0x6d2b79f5) | 0;
+            let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+            x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+            return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+          };
+          const show = (el, on) => (el.style.display = on ? "block" : "none");
+          const wordText = (key) => {
+            const [q, w] = key.split(".").map(Number);
+            return copy.questions[q - 1][w - 1];
+          };
+
+          // A context for measuring text exactly as the DOM sets it.
+          const measure = document.createElement("canvas").getContext("2d");
+          const widthOf = (font, text, spacing = "0px") => {
+            measure.font = font;
+            measure.letterSpacing = spacing;
+            return measure.measureText(text).width;
+          };
+
+          // ------------------------------------------------------------------ paper and wordmark
+          const paper = $("paper");
+          const pctx = paper.getContext("2d");
+          const MARK = { size: 150, weight: 800, stretch: "semi-expanded", spacing: 0.02 };
+          const markFont = `${MARK.weight} ${MARK.size}px FilmArchivo`;
+          pctx.font = markFont;
+          pctx.fontStretch = MARK.stretch;
+          const capH = pctx.measureText("H").actualBoundingBoxAscent;
+          const BAR_W = Math.round(capH * 0.45);
+          // EDIT: the wordmark letters (one EDL time per letter in scenes.wordmarkIn/Out.letters) and,
+          // below, one list of in-between glyphs per letter ([glyph, degrees, mirrored], 2 frames each).
+          const LETTERS = ["T", "U", "R", "N", "O"];
+          const advances = LETTERS.map((ch) => {
+            pctx.font = markFont;
+            pctx.fontStretch = MARK.stretch;
+            pctx.letterSpacing = `${MARK.spacing * MARK.size}px`;
+            return pctx.measureText(ch).width;
+          });
+          const GAP = Math.round(MARK.size * 0.06);
+          /** Width of the lockup with k letters and a bar of width bw. */
+          const lockupW = (k, bw) => advances.slice(0, k).reduce((a, b) => a + b, 0) + GAP + bw;
+          /**
+           * In-between glyphs, real glyphs of the font, each held 2 frames before its letter settles:
+           * [glyph, rotation in degrees, mirrored].
+           */
+          const BETWEEN = [[], [["C", -90, false], ["V", 0, false]], [["R", 0, true]], [["Z", 90, false], ["N", 0, true]], [["*", 0, false], ["Q", 180, false]]];
+
+          // Paper texture: seeded low frequency mottling, drawn once and reused.
+          const mottle = document.createElement("canvas");
+          mottle.width = W / 2;
+          mottle.height = H / 2;
+          {
+            const m = mottle.getContext("2d");
+            const r = rng(7);
+            for (let i = 0; i < 220; i++) {
+              const x = r() * mottle.width;
+              const y = r() * mottle.height;
+              const rad = 10 + r() * 45;
+              const dark = r() < 0.55;
+              const g = m.createRadialGradient(x, y, 0, x, y, rad);
+              g.addColorStop(0, dark ? "rgba(90,78,55,0.018)" : "rgba(255,252,240,0.025)");
+              g.addColorStop(1, "rgba(0,0,0,0)");
+              m.fillStyle = g;
+              m.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+            }
+          }
+
+          /** Dust specks that change every 3 frames: a few dark dots, a fibre now and then. */
+          function dust(ctx, frame) {
+            const bucket = Math.floor(frame / 3);
+            const r = rng(1000 + bucket * 7919);
+            const count = 4 + Math.floor(r() * 5);
+            for (let i = 0; i < count; i++) {
+              const x = r() * W;
+              const y = r() * H;
+              const size = 1 + r() * 3.2;
+              const light = r() < 0.25;
+              ctx.fillStyle = light ? `rgba(255,253,245,${0.25 + r() * 0.3})` : `rgba(40,34,26,${0.18 + r() * 0.35})`;
+              ctx.beginPath();
+              ctx.ellipse(x, y, size, size * (0.6 + r() * 0.5), r() * Math.PI, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            if (r() < 0.22) {
+              const x = r() * W;
+              const y = r() * H;
+              ctx.strokeStyle = `rgba(40,34,26,${0.18 + r() * 0.2})`;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(x, y);
+              ctx.bezierCurveTo(x + 10 + r() * 20, y + r() * 30, x + r() * 30, y + 20 + r() * 30, x + 10 + r() * 40, y + 30 + r() * 40);
+              ctx.stroke();
+            }
+          }
+
+          /** The paper card, with an optional hole (the opened bar) and a transform (the push). */
+          function drawPaper(t, alpha, view, hole) {
+            const ctx = pctx;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+            if (alpha <= 0) return;
+            ctx.globalAlpha = alpha;
+            ctx.filter = view && view.blur > 0.2 ? `blur(${view.blur.toFixed(2)}px)` : "none";
+            applyView(ctx, view);
+            const pad = view ? 0 : 0;
+            ctx.fillStyle = PAPER;
+            ctx.fillRect(-pad, -pad, W + pad * 2, H + pad * 2);
+            ctx.drawImage(mottle, 0, 0, W, H);
+            // Vignette: a soft darker edge, a little stronger at the corners.
+            const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.22, W / 2, H / 2, H * 0.62);
+            g.addColorStop(0, "rgba(70,60,40,0)");
+            g.addColorStop(1, "rgba(70,60,40,0.26)");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+            dust(ctx, frameOf(t));
+            return ctx;
+          }
+          function applyView(ctx, view) {
+            if (!view) return;
+            ctx.translate(view.tx, view.ty);
+            ctx.scale(view.s, view.s);
+            ctx.translate(-view.ox, -view.oy);
+          }
+
+          /**
+           * The wordmark at time t of a scene: LETTERS and the bar, typed letter by letter. Returns
+           * the bar's rectangle (in card coordinates) so the opening can cut it out.
+           */
+          function wordmark(t, sc, y, extra) {
+            const ctx = pctx;
+            const times = sc.letters;
+            const step = 2 / FPS;
+            let k = 0;
+            for (let i = 0; i < times.length; i++) if (t >= times[i]) k = i + 1;
+            if (k === 0) return null;
+            // The line eases left as each letter arrives, so the lockup stays optically centred.
+            const fullW = lockupW(LETTERS.length, BAR_W);
+            const finalL = W / 2 - fullW / 2;
+            const leftFor = (n) => lerp(finalL, W / 2 - lockupW(n, BAR_W) / 2, 0.45);
+            let L = leftFor(1);
+            for (let i = 1; i < times.length; i++) L = lerp(L, leftFor(i + 1), E.inOut(seg(t, times[i], 0.22)));
+            const barW = BAR_W + (extra ? extra.stretch : 0);
+            if (extra) L = lerp(L, W / 2 - lockupW(LETTERS.length, barW) / 2, E.inOut(extra.p));
+            const base = y + capH / 2;
+            ctx.font = markFont;
+            ctx.fontStretch = MARK.stretch;
+            ctx.letterSpacing = `${MARK.spacing * MARK.size}px`;
+            ctx.fillStyle = INK;
+            ctx.textBaseline = "alphabetic";
+            let x = L;
+            for (let i = 0; i < k; i++) {
+              const since = t - times[i];
+              const steps = BETWEEN[i] || [];
+              const at = Math.floor(since / step);
+              const g = at < steps.length ? steps[at] : null;
+              if (g) {
+                const [ch, rot, mirror] = g;
+                ctx.save();
+                const w = advances[i];
+                ctx.translate(x + w / 2, base - capH / 2);
+                ctx.rotate((rot * Math.PI) / 180);
+                ctx.scale(mirror ? -1 : 1, 1);
+                const gw = ctx.measureText(ch).width;
+                ctx.fillText(ch, -gw / 2, capH / 2);
+                ctx.restore();
+              } else {
+                ctx.fillText(LETTERS[i], x, base);
+              }
+              x += advances[i];
+            }
+            const bar = { x: x + GAP, y: base - capH, w: barW, h: capH };
+            return bar;
+          }
+
+          // ------------------------------------------------------------------ words
+          const wordEl = $("word");
+          const shade = $("shade");
+          const tear = $("tear");
+          const WORD_FONT = '500 76px FilmNewsreader';
+          let shownWord = null;
+          function setWord(text, size) {
+            const key = `${text}|${size}`;
+            if (shownWord === key) return;
+            shownWord = key;
+            wordEl.innerHTML = "";
+            wordEl.style.fontSize = `${size}px`;
+            for (const ch of text) {
+              const s = document.createElement("span");
+              s.className = "ft-char";
+              s.textContent = ch;
+              wordEl.appendChild(s);
+            }
+          }
+          /** Places the word's box so its centre is at (cx, cy). */
+          function placeWord(cx, cy) {
+            const w = wordEl.offsetWidth;
+            const h = wordEl.offsetHeight;
+            wordEl.style.transform = `translate(${(cx - w / 2).toFixed(2)}px, ${(cy - h / 2).toFixed(2)}px)`;
+          }
+          const words = EDL.words;
+          const margin = 120;
+          const posOf = (w) => [Math.max(margin, Math.min(W - margin, (w.x ?? 0.5) * W)), Math.max(margin, Math.min(H - margin, (w.y ?? 0.5) * H))];
+
+          // The huge word tears sideways in horizontal bands.
+          const BANDS = 9;
+          const bandEls = [];
+          for (let i = 0; i < BANDS; i++) {
+            const b = document.createElement("div");
+            b.className = "ft-word ft-band";
+            tear.appendChild(b);
+            bandEls.push(b);
+          }
+
+          function drawWords(t) {
+            let active = null;
+            let next = null;
+            for (const w of words) {
+              if (t >= w.start && t < w.end) active = w;
+              if (w.fx === "scatter" && t >= w.fxFrom && t < w.start) next = w;
+              if (w.fx === "huge" && t >= w.end && t < w.end + (w.tearAfter ?? 0.2)) active = w;
+            }
+            tear.style.display = "none";
+            shade.style.opacity = "0";
+            if (!active && !next) {
+              show(wordEl, false);
+              return;
+            }
+            // The scattered word arrives during the word before it: that word leaves first.
+            if (next) {
+              const lead = (next.start - next.fxFrom) * 0.62;
+              if (active && t < next.fxFrom + lead) {
+                // keep the current word for the first part of its shot
+              } else {
+                active = next;
+              }
+            }
+            const w = active;
+            const text = wordText(w.key);
+            show(wordEl, true);
+            const [cx, cy] = posOf(w);
+            if (w.shade) {
+              shade.style.opacity = String(w.shade);
+              shade.style.background = "radial-gradient(closest-side, rgba(0,0,0,1), rgba(0,0,0,0.55) 45%, rgba(0,0,0,0) 100%)";
+              shade.style.transform = `translate(${cx}px, ${cy}px)`;
+            }
+            if (w.fx === "huge") {
+              drawHuge(t, w, text, cx, cy);
+              return;
+            }
+            wordEl.style.filter = "none";
+            wordEl.style.opacity = "1";
+            wordEl.style.textShadow = "";
+            setWord(text, 76);
+            placeWord(cx, cy);
+            const chars = wordEl.children;
+            if (w.fx === "scatter") {
+              const settle = w.start + (w.settle ?? 0.5);
+              const begin = w.fxFrom + (w.start - w.fxFrom) * 0.62;
+              const r = rng(31);
+              for (let i = 0; i < chars.length; i++) {
+                const ox = (r() - 0.5) * 760;
+                const oy = (r() - 0.5) * 820;
+                const appear = begin + i * 0.035;
+                const land = lerp(w.start, settle, 0.35 + 0.65 * r());
+                const p = E.inOut(seg(t, appear, land - appear));
+                chars[i].style.transform = `translate(${(ox * (1 - p)).toFixed(1)}px, ${(oy * (1 - p)).toFixed(1)}px)`;
+                chars[i].style.opacity = t < appear ? "0" : "1";
+              }
+            } else {
+              for (const c of chars) {
+                c.style.transform = "none";
+                c.style.opacity = "1";
+              }
+            }
+          }
+
+          function drawHuge(t, w, text, cx, cy) {
+            const size = w.size ?? 330;
+            setWord(text, size);
+            placeWord(cx, cy);
+            for (const c of wordEl.children) {
+              c.style.transform = "none";
+              c.style.opacity = "1";
+            }
+            const fringe = "-5px 0 0 rgba(255,50,40,0.55), 5px 0 0 rgba(40,110,255,0.55), 0 0 30px rgba(0,0,0,0.35)";
+            const tearAt = w.end - (w.tearBefore ?? 0.2);
+            const p = seg(t, tearAt, (w.tearBefore ?? 0.2) + (w.tearAfter ?? 0.2));
+            if (p <= 0) {
+              wordEl.style.textShadow = fringe;
+              wordEl.style.filter = "blur(1.4px)";
+              wordEl.style.opacity = "1";
+              return;
+            }
+            // Tear: the word splits into bands that stretch, skew and blur sideways.
+            show(wordEl, false);
+            tear.style.display = "block";
+            const box = { w: wordEl.offsetWidth, h: wordEl.offsetHeight };
+            const r = rng(77);
+            for (let i = 0; i < BANDS; i++) {
+              const b = bandEls[i];
+              if (b.textContent !== text) b.textContent = text;
+              b.style.fontSize = `${size}px`;
+              b.style.textShadow = fringe;
+              const top = (i / BANDS) * 100;
+              const bottom = 100 - ((i + 1) / BANDS) * 100;
+              b.style.clipPath = `inset(${top.toFixed(2)}% -50% ${bottom.toFixed(2)}% -50%)`;
+              const k = 0.4 + r() * 1.2;
+              const q = E.in(p);
+              const dx = (w.tearDir ?? 1) * k * q * 1400;
+              const sx = 1 + q * (1.5 + r() * 1.5);
+              b.style.transformOrigin = "0% 50%";
+              b.style.transform = `translate(${(cx - box.w / 2 + dx).toFixed(1)}px, ${(cy - box.h / 2).toFixed(1)}px) skewX(${(-18 * q).toFixed(2)}deg) scaleX(${sx.toFixed(3)})`;
+              b.style.filter = `blur(${(1.4 + q * 16).toFixed(2)}px)`;
+              b.style.opacity = String(1 - q * q);
+            }
+          }
+
+          // ------------------------------------------------------------------ labels
+          const labelEl = $("label");
+          const lshade = $("lshade");
+          function drawLabels(t) {
+            let on = null;
+            for (const l of EDL.labels) if (t >= l.start - 0.2 && t < l.end + 0.2) on = l;
+            if (!on) {
+              labelEl.style.opacity = "0";
+              lshade.style.opacity = "0";
+              return;
+            }
+            const text = `/ ${copy.labels[on.key]} /`;
+            if (labelEl.textContent !== text) labelEl.textContent = text;
+            const fade = 2 / FPS;
+            const a = seg(t, on.start, fade) * (1 - seg(t, on.end - fade, fade));
+            labelEl.style.opacity = a.toFixed(3);
+            // The shade leads and trails the label by its fade, so the label never lands on a bright frame.
+            const sa = seg(t, on.start - fade, fade) * (1 - seg(t, on.end, fade));
+            lshade.style.opacity = ((on.shade ?? 0) * sa).toFixed(3);
+            const w = labelEl.offsetWidth;
+            const h = labelEl.offsetHeight;
+            labelEl.style.transform = `translate(${(W / 2 - w / 2).toFixed(1)}px, ${(H / 2 - h / 2).toFixed(1)}px)`;
+          }
+
+          // ------------------------------------------------------------------ the halftone pointer
+          const agent = $("agent");
+          const actx = agent.getContext("2d");
+          // A pointer arrow, our own form, in a unit box (tip at the origin), then placed.
+          const ARROW = [[0, 0], [0, 1], [0.27, 0.76], [0.45, 1.13], [0.6, 1.06], [0.42, 0.7], [0.74, 0.7]];
+          const DOT = 11;
+          const dots = [];
+          for (let y = DOT / 2, row = 0; y < H; y += DOT * 0.866, row++) {
+            for (let x = (row % 2) * (DOT / 2); x < W + DOT; x += DOT) dots.push([x, y]);
+          }
+          function segDist(px, py, ax, ay, bx, by) {
+            const vx = bx - ax;
+            const vy = by - ay;
+            const p = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)));
+            const dx = px - ax - p * vx;
+            const dy = py - ay - p * vy;
+            return Math.sqrt(dx * dx + dy * dy);
+          }
+          const thermal = [
+            [0.0, [10, 14, 60]],
+            [0.3, [30, 60, 200]],
+            [0.55, [40, 150, 230]],
+            [0.72, [90, 210, 190]],
+            [0.86, [250, 150, 60]],
+            [1.0, [255, 90, 50]],
+          ];
+          function heat(v) {
+            v = clamp01(v);
+            for (let i = 1; i < thermal.length; i++) {
+              const [b, cb] = thermal[i];
+              const [a, ca] = thermal[i - 1];
+              if (v <= b) {
+                const p = (v - a) / (b - a);
+                return [lerp(ca[0], cb[0], p), lerp(ca[1], cb[1], p), lerp(ca[2], cb[2], p)];
+              }
+            }
+            return thermal[thermal.length - 1][1];
+          }
+          function drawAgent(t) {
+            const sc = S.agent;
+            const on = sc && t >= sc.start && t < sc.end;
+            show(agent, on);
+            if (!on) return;
+            const local = t - sc.start;
+            const dur = sc.end - sc.start;
+            actx.fillStyle = "#06060a";
+            actx.fillRect(0, 0, W, H);
+            const grow = E.out(seg(local, 0, 0.35));
+            const breathe = 1 + 0.035 * Math.sin((local / 0.7) * Math.PI);
+            const size = 620 * breathe * lerp(0.7, 1, grow);
+            const ang = (-10 * Math.PI) / 180;
+            const cosA = Math.cos(ang);
+            const sinA = Math.sin(ang);
+            // Centre of the arrow's box at the frame centre, a little up and left.
+            const ox = W / 2 - 0.37 * size;
+            const oy = H / 2 - 0.56 * size;
+            const pts = ARROW.map(([x, y]) => {
+              const X = x * size;
+              const Y = y * size;
+              return [ox + 0.37 * size + (X - 0.37 * size) * cosA - (Y - 0.56 * size) * sinA, oy + 0.56 * size + (X - 0.37 * size) * sinA + (Y - 0.56 * size) * cosA];
+            });
+            const sigma = 70 * lerp(0.8, 1.1, 0.5 + 0.5 * Math.sin((local / 0.7) * Math.PI + 1));
+            const fade = grow * (1 - E.in(seg(local, dur - 0.08, 0.08)) * 0.3);
+            const cx = W / 2;
+            const cy = H / 2;
+            for (const [x, y] of dots) {
+              let d = 1e9;
+              for (let i = 0; i < pts.length; i++) {
+                const a = pts[i];
+                const b = pts[(i + 1) % pts.length];
+                d = Math.min(d, segDist(x, y, a[0], a[1], b[0], b[1]));
+              }
+              if (d > sigma * 3.2) continue;
+              const ring = Math.exp(-((d / sigma) ** 2));
+              if (ring < 0.04) continue;
+              // Warm on one side, cool on the other, turning slowly.
+              const theta = Math.atan2(y - cy, x - cx) + local * 0.9;
+              const warm = 0.5 + 0.5 * Math.sin(theta * 1.0 + 0.6);
+              const v = ring * fade * lerp(0.62, 1.0, warm);
+              const [r, g, bl] = heat(v);
+              const rad = (DOT * 0.5) * Math.sqrt(ring * fade);
+              actx.fillStyle = `rgb(${r | 0},${g | 0},${bl | 0})`;
+              actx.beginPath();
+              actx.arc(x, y, rad, 0, Math.PI * 2);
+              actx.fill();
+            }
+          }
+
+          // ------------------------------------------------------------------ the Earth
+          const earthCanvas = $("earth");
+          const ectx = earthCanvas.getContext("2d");
+          const earthImg = new Image();
+          earthImg.src = "../assets/film/stills/earth-small.png";
+          await new Promise((resolve) => {
+            if (earthImg.complete && earthImg.naturalWidth) resolve();
+            earthImg.onload = resolve;
+            earthImg.onerror = resolve;
+          });
+          const stars = [];
+          {
+            const r = rng(4242);
+            for (let i = 0; i < 1100; i++) {
+              const big = r() < 0.06;
+              stars.push({ x: r() * (W + 200) - 100, y: r() * (H + 200) - 100, s: big ? 1.1 + r() * 0.9 : 0.35 + r() * 0.7, a: big ? 0.55 + r() * 0.4 : 0.18 + r() * 0.5, tw: r() < 0.08 ? 0.6 + r() * 1.4 : 0, ph: r() * 6.28, warm: r() });
+            }
+          }
+          function drawEarth(t) {
+            const sc = S.earth;
+            const on = sc && t >= sc.start && t < sc.end;
+            show(earthCanvas, on);
+            if (!on) return;
+            const local = t - sc.start;
+            const p = local / (sc.end - sc.start);
+            const g = ectx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, H * 0.7);
+            g.addColorStop(0, "#070b16");
+            g.addColorStop(1, "#020309");
+            ectx.fillStyle = g;
+            ectx.fillRect(0, 0, W, H);
+            const driftX = -5 * local;
+            const driftY = 2.2 * local;
+            for (const s of stars) {
+              let a = s.a;
+              if (s.tw) a *= 0.55 + 0.45 * Math.sin(local * s.tw * 2 + s.ph);
+              const c = s.warm < 0.2 ? "255,236,214" : s.warm > 0.85 ? "214,226,255" : "240,242,250";
+              ectx.fillStyle = `rgba(${c},${a.toFixed(3)})`;
+              ectx.beginPath();
+              ectx.arc(s.x + driftX, s.y + driftY, s.s, 0, Math.PI * 2);
+              ectx.fill();
+            }
+            const disc = (sc.size ?? 0.09) * W * lerp(1, 1.03, p);
+            const r0 = disc / 2;
+            const ex = W / 2 + lerp(-3, 4, p);
+            const ey = H / 2 + lerp(2, -2, p);
+            // A faint atmosphere.
+            const glow = ectx.createRadialGradient(ex, ey, r0 * 0.9, ex, ey, r0 * 1.5);
+            glow.addColorStop(0, "rgba(120,170,255,0.18)");
+            glow.addColorStop(1, "rgba(120,170,255,0)");
+            ectx.fillStyle = glow;
+            ectx.fillRect(ex - r0 * 2, ey - r0 * 2, r0 * 4, r0 * 4);
+            ectx.save();
+            ectx.beginPath();
+            ectx.arc(ex, ey, r0, 0, Math.PI * 2);
+            ectx.clip();
+            if (earthImg.naturalWidth) {
+              // The image is a full disc on black; the disc fills `fill` of its width.
+              const fill = sc.discFill ?? 2670 / 3200;
+              const size = disc / fill;
+              ectx.translate(ex, ey);
+              ectx.rotate((lerp(-4, -2.5, p) * Math.PI) / 180);
+              ectx.imageSmoothingQuality = "high";
+              ectx.drawImage(earthImg, -size / 2, -size / 2, size, size);
+              ectx.setTransform(1, 0, 0, 1, 0, 0);
+            }
+            // The night side: a soft shadow crescent that moves a little.
+            const sx = ex + r0 * lerp(1.05, 0.95, p);
+            const sy = ey - r0 * 0.25;
+            const sh = ectx.createRadialGradient(sx, sy, r0 * 0.2, sx, sy, r0 * 1.25);
+            sh.addColorStop(0, "rgba(2,3,8,0.85)");
+            sh.addColorStop(0.6, "rgba(2,3,8,0.35)");
+            sh.addColorStop(1, "rgba(2,3,8,0)");
+            ectx.fillStyle = sh;
+            ectx.fillRect(ex - r0, ey - r0, disc, disc);
+            ectx.restore();
+          }
+
+          // ------------------------------------------------------------------ cards
+          const line1 = $("line1");
+          const line2 = $("line2");
+          const slot = $("slot");
+          const nameEl = $("name");
+          const sub1 = $("sub1");
+          const sub2 = $("sub2");
+          const LINE_FONT = "500 62px FilmNewsreader";
+          const NAME_FONT = "700 30px FilmArchivo";
+          line1.textContent = copy.line1;
+          const line1W = line1.offsetWidth;
+          const lineH = 80;
+          slot.textContent = copy.line2[1];
+          const finalSlotW = slot.offsetWidth;
+          line2.textContent = copy.line2[0];
+          const prefixW = line2.offsetWidth;
+          const nameWs = AGENTS.map((n) => {
+            nameEl.textContent = n;
+            return nameEl.offsetWidth;
+          });
+          const gapW = Math.max(...nameWs) + 56;
+          /** Characters of `text` shown at time t when typed from a to b. */
+          const typed = (text, t, a, b) => {
+            const n = [...text].length;
+            const k = Math.max(0, Math.min(n, Math.floor(((t - a) / (b - a)) * n + 1e-6) + (t >= a ? 1 : 0)));
+            return [...text].slice(0, Math.min(n, k)).join("");
+          };
+
+          function drawEndLine(t) {
+            const sc = S.endLine;
+            const fade = sc ? 1 - seg(t, sc.fade[0], sc.fade[1] - sc.fade[0]) : 0;
+            const live = sc && t >= sc.line1[0] && t < sc.fade[1];
+            for (const el of [line1, line2, slot, nameEl]) show(el, live);
+            if (!live) return;
+            const y1 = H / 2 - lineH / 2;
+            const y2 = H / 2 + lineH / 2;
+            // Line 1: typed in place, so it grows from the left of its centred position.
+            line1.textContent = typed(copy.line1, t, sc.line1[0], sc.line1[1]);
+            line1.style.transform = `translate(${(W / 2 - line1W / 2).toFixed(1)}px, ${(y1 - 31).toFixed(1)}px)`;
+            line1.style.opacity = fade.toFixed(3);
+            // Line 2: the prefix types, a gap opens where the agents' names cycle, then the gap
+            // closes on the serif words.
+            const n = sc.names;
+            const prefixEnd = n[0];
+            line2.textContent = typed(copy.line2[0], t, sc.line2, prefixEnd);
+            const open = E.out(seg(t, n[0] - 3 / FPS, 4 / FPS));
+            const close = E.inOut(seg(t, sc.settle, 6 / FPS));
+            const slotW = t < sc.settle ? lerp(0, gapW, open) : lerp(gapW, finalSlotW, close);
+            const groupW = prefixW + slotW;
+            const gx = W / 2 - groupW / 2;
+            line2.style.transform = `translate(${gx.toFixed(1)}px, ${(y2 - 31).toFixed(1)}px)`;
+            line2.style.opacity = fade.toFixed(3);
+            let ni = -1;
+            for (let i = 0; i < n.length; i++) if (t >= n[i]) ni = i;
+            const naming = ni >= 0 && t < sc.settle;
+            show(nameEl, naming);
+            if (naming) {
+              nameEl.textContent = AGENTS[ni];
+              const nx = gx + prefixW + slotW / 2 - nameWs[ni] / 2;
+              nameEl.style.transform = `translate(${nx.toFixed(1)}px, ${(y2 - 31 + 62 * 0.73 - 30 * 0.72).toFixed(1)}px)`;
+              nameEl.style.opacity = fade.toFixed(3);
+            }
+            const settled = t >= sc.settle;
+            show(slot, settled);
+            if (settled) {
+              slot.textContent = copy.line2[1];
+              slot.style.transform = `translate(${(gx + prefixW).toFixed(1)}px, ${(y2 - 31).toFixed(1)}px)`;
+              slot.style.opacity = (fade * E.out(seg(t, sc.settle, 5 / FPS))).toFixed(3);
+            }
+          }
+
+          function drawSubs(t) {
+            const sc = S.wordmarkOut;
+            const a1 = sc ? E.out(seg(t, sc.line1, 0.5)) : 0;
+            const a2 = sc ? E.out(seg(t, sc.line2, 0.5)) : 0;
+            show(sub1, a1 > 0);
+            show(sub2, a2 > 0);
+            const y = H / 2 + capH / 2 + 92;
+            if (a1 > 0) {
+              sub1.textContent = SUB[0];
+              sub1.style.opacity = a1.toFixed(3);
+              sub1.style.transform = `translate(${(W / 2 - sub1.offsetWidth / 2).toFixed(1)}px, ${(y + (1 - a1) * 8).toFixed(1)}px)`;
+            }
+            if (a2 > 0) {
+              sub2.textContent = SUB[1];
+              sub2.style.opacity = a2.toFixed(3);
+              sub2.style.transform = `translate(${(W / 2 - sub2.offsetWidth / 2).toFixed(1)}px, ${(y + 48 + (1 - a2) * 8).toFixed(1)}px)`;
+            }
+          }
+
+          function drawCards(t) {
+            const a = S.wordmarkIn;
+            const card = S.card;
+            const b = S.wordmarkOut;
+            if (a && t < a.end) {
+              // Part 1: the wordmark assembles, the bar stretches and opens, the camera goes through.
+              const stretchP = seg(t, a.stretch, a.open - a.stretch);
+              const pushP = E.expoIn(seg(t, a.push, a.end - 2 / FPS - a.push));
+              let view = null;
+              if (t >= a.push) {
+                const bar = barRect(a, t);
+                const s = lerp(1, 26, pushP);
+                const bx = bar.x + bar.w / 2;
+                const by = bar.y + bar.h / 2;
+                view = { s, ox: bx, oy: by, tx: lerp(bx, W / 2, Math.min(1, pushP * 1.5)), ty: lerp(by, H / 2, Math.min(1, pushP * 1.5)), blur: 14 * Math.sin(Math.PI * Math.min(1, pushP * 1.1)) };
+              }
+              const ctx = drawPaper(t, 1, view, null);
+              const extra = t >= a.stretch ? { stretch: (a.stretchBy ?? 340) * E.inOut(stretchP), p: stretchP } : null;
+              const bar = wordmark(t, a, H / 2, extra);
+              if (bar) {
+                if (t >= a.stretch) {
+                  // Cut the hole first (the shot under the card shows through), then the ink,
+                  // which wipes away left to right when the bar opens.
+                  ctx.save();
+                  ctx.globalCompositeOperation = "destination-out";
+                  ctx.fillStyle = "#000";
+                  ctx.fillRect(bar.x, bar.y, bar.w, bar.h);
+                  ctx.restore();
+                  const wipe = E.inOut(seg(t, a.open, 6 / FPS));
+                  ctx.fillStyle = INK;
+                  ctx.fillRect(bar.x + bar.w * wipe, bar.y, bar.w * (1 - wipe), bar.h);
+                } else {
+                  ctx.fillStyle = INK;
+                  ctx.fillRect(bar.x, bar.y, bar.w, bar.h);
+                }
+              }
+              ctx.filter = "none";
+              show(paper, true);
+              return;
+            }
+            const cardOn = card && t >= card.start;
+            if (!cardOn) {
+              pctx.setTransform(1, 0, 0, 1, 0, 0);
+              pctx.clearRect(0, 0, W, H);
+              show(paper, false);
+              return;
+            }
+            show(paper, true);
+            const alpha = E.inOut(seg(t, card.start, card.full - card.start));
+            const ctx = drawPaper(t, alpha, null, null);
+            if (b && t >= b.start) {
+              const bar = wordmark(t, b, H / 2, null);
+              if (bar) {
+                ctx.fillStyle = INK;
+                ctx.fillRect(bar.x, bar.y, bar.w, bar.h);
+              }
+            }
+            ctx.globalAlpha = 1;
+            $("cardtext").style.opacity = "1";
+          }
+          /** The bar's rectangle at time t of part 1, before any push transform. */
+          function barRect(a, t) {
+            const extra = { stretch: (a.stretchBy ?? 340), p: 1 };
+            const fullW = lockupW(LETTERS.length, BAR_W + extra.stretch);
+            const L = W / 2 - fullW / 2;
+            const x = L + advances.reduce((s, v) => s + v, 0) + GAP;
+            return { x, y: H / 2 - capH / 2, w: BAR_W + extra.stretch, h: capH };
+          }
+
+          // ------------------------------------------------------------------ the frame
+          function draw(t) {
+            // EDL times are rounded to 0.1 ms; a frame's own time can fall a hair short of a boundary
+            // it is meant to sit on, so every comparison sees the frame's time plus 1 ms.
+            t += 0.001;
+            drawAgent(t);
+            drawEarth(t);
+            drawWords(t);
+            drawLabels(t);
+            drawCards(t);
+            drawEndLine(t);
+            drawSubs(t);
+          }
+
+          const SPAN_DUR = Math.round((SPAN.to - SPAN.from) * FPS) / FPS;
+          let tl;
+          const painter = { state: {}, render: () => draw((tl ? tl.time() : 0) + SPAN.from) };
+          tl = Film.timeline([painter]);
+          tl.set({}, {}, SPAN_DUR);
+          draw(SPAN.from);
+          Film.register("film", tl, [painter]);
+        })();
+      </script>
+    </template>
+  </body>
+</html>

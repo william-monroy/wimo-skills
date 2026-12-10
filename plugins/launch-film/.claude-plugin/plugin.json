@@ -1,0 +1,14 @@
+{
+  "name": "launch-film",
+  "displayName": "Launch Film",
+  "version": "0.1.0",
+  "description": "Make a vertical launch film (1080x1920, 60 to 75 s) cut to music for any product: script formula, licensed footage, beat measurement, an EDL, a three stage ffmpeg and HyperFrames render, and review checklists",
+  "author": {
+    "name": "William Monroy",
+    "url": "https://github.com/william-monroy"
+  },
+  "homepage": "https://github.com/william-monroy/wimo-skills/tree/main/plugins/launch-film",
+  "repository": "https://github.com/william-monroy/wimo-skills",
+  "license": "Apache-2.0",
+  "keywords": ["video", "film", "launch", "hyperframes", "ffmpeg", "motion", "music"]
+}
