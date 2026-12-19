@@ -17,14 +17,16 @@ const SURFACE = "#14161c";
 const ACCENT = "#a9c7ff";
 const GLOW = "radial-gradient(60% 55% at 50% 115%, rgba(70, 110, 220, 0.45), transparent 70%)";
 
-export function statement(id: string, fromBeat: number, toBeat: number, lines: Line[], opts: { eyebrow?: Record<Lang, string>; size?: number } = {}): Scene {
+export function statement(id: string, fromBeat: number, toBeat: number, lines: Line[], opts: { eyebrow?: Record<Lang, string>; size?: number; until?: number } = {}): Scene {
   const size = opts.size ?? 112;
   const from = tb(fromBeat) - 0.05;
-  const to = tb(toBeat);
+  // `until` (seconds) holds the card past its last beat, for example to the film's end.
+  const to = opts.until ?? tb(toBeat);
   return {
     id,
     from,
     to,
+    opaque: true,
     view: (lang) => (
       <div className="absolute inset-0 overflow-hidden" style={{ background: SURFACE }}>
         <div data-k="aurora" className="absolute inset-0" style={{ background: GLOW }} />

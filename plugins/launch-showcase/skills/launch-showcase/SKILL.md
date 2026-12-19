@@ -15,7 +15,9 @@ not a screen recording and not a mockup: a small React app (the stage) renders t
 components, and HyperFrames seeks it frame by frame. Every frame is a function of the film time,
 so any frame can be rendered, in any order, at full quality.
 
-All paths below are relative to this skill's directory.
+Paths under `scripts/`, `references/` and `assets/` are relative to this skill's directory.
+Paths under `tools/`, `stage/`, `renders/` and `pnpm run ...` commands are inside the project that
+`scripts/new-project.sh` creates (it copies the Python tools and `heavy.sh` into `tools/`).
 
 ## Before you start
 
@@ -59,7 +61,7 @@ All paths below are relative to this skill's directory.
    gaps and overlaps. A range off the grid is a review render and goes to `renders/review/`.
 7. **Review, at least two rounds on real frames.** `references/review.md`: every text in every
    language, every component state, readability at 1080p, no ghost frames, charts whole, cuts on
-   the beat (`python3 -I scripts/beatcheck.py <video> <bpm> <phase>`), loudness.
+   the beat (`python3 -I tools/beatcheck.py <video> <bpm> <phase>`), loudness.
 8. **Other languages.** Only after the first language is approved: the copy is per scene, the
    locale goes through `integrations.tsx`, and dates, money and component labels follow it.
 

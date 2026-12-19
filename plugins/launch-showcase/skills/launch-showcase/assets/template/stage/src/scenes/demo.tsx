@@ -4,7 +4,7 @@
 //   re-rendered only when it changes, so components draw their own states from props;
 // - `paint(t)` sets the continuous things: the camera, entrances, the moving thumb of a toggle;
 // - every time is a beat of the music (tb), and something changes on every beat.
-import { FILM_DURATION, all, cam, css, ease, lerp, one, prog, show, tb, typed } from "../kit";
+import { all, cam, css, ease, lerp, one, prog, show, tb, typed } from "../kit";
 import { type Lang, scene } from "../scene";
 
 const COPY = {
@@ -63,5 +63,4 @@ function paint(t: number, el: HTMLElement) {
   });
 }
 
-// The last scene ends where the film does (scripts/stage.mjs checks it).
-export const demo = scene<State>({ id: "demo", from: tb(M0), to: FILM_DURATION, state, view: (lang, st) => <View lang={lang} st={st} />, paint });
+export const demo = scene<State>({ id: "demo", from: tb(M0), to: tb(M0 + 20), state, view: (lang, st) => <View lang={lang} st={st} />, paint });

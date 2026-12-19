@@ -30,20 +30,17 @@
     <script src="assets/showcase/stage/stage.js"></script>
     <script src="assets/showcase/span.js"></script>
     <script>
-      (async () => {
+      // The timeline is registered right away, so HyperFrames does not wait for it. The async setup
+      // (fonts, mounting the stage, the first paint) is declared as window.__hf.buildReady.showcase, which HyperFrames
+      // awaits before the first frame. Setup never awaits requestAnimationFrame: during a render
+      // animation frames wait for the first frame, so such a setup would never finish.
+      (() => {
         const SPAN = window.SHOWCASE_SPAN || {};
         const LANG = SPAN.lang || "en";
         const FROM = SPAN.from || 0;
         const FPS = SPAN.fps || 30;
-        // A missing font file resolves too (the fallback is used): check the stills.
-        await Promise.all(
-          ['400 16px "ShowcaseSans"', '600 16px "ShowcaseSans"', '500 16px "ShowcaseMono"', '300 100px "ShowcaseSerif"', 'italic 300 100px "ShowcaseSerif"'].map((f) =>
-            document.fonts.load(f).catch(() => null),
-          ),
-        );
-        const stage = ShowcaseStage.mount(document.getElementById("stage"), LANG);
-        await document.fonts.ready;
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        // Mounted once the fonts are in, so components measure their text with the right font.
+        let stage = null;
         const duration = Number(document.getElementById("root").dataset.duration);
         const proxy = { v: 0 };
         const tl = gsap.timeline({
@@ -51,13 +48,25 @@
           defaults: { ease: "none" },
           onUpdate() {
             // Snap to the frame so a seek between frames paints the frame it belongs to.
-            stage.paint(FROM + Math.round(tl.time() * FPS) / FPS);
+            if (stage) stage.paint(FROM + Math.round(tl.time() * FPS) / FPS);
           },
         });
         tl.to(proxy, { v: 1, duration }, 0);
-        stage.paint(FROM);
         window.__timelines = window.__timelines || {};
         window.__timelines["main"] = tl;
+        window.__hf = window.__hf || {};
+        window.__hf.buildReady = window.__hf.buildReady || {};
+        window.__hf.buildReady.showcase = (async () => {
+          // A missing font file resolves too (the fallback is used): check the stills.
+          await Promise.all(
+            ['400 16px "ShowcaseSans"', '600 16px "ShowcaseSans"', '500 16px "ShowcaseMono"', '300 100px "ShowcaseSerif"', 'italic 300 100px "ShowcaseSerif"'].map((f) =>
+              document.fonts.load(f).catch(() => null),
+            ),
+          );
+          stage = ShowcaseStage.mount(document.getElementById("stage"), LANG);
+          await document.fonts.ready;
+          stage.paint(FROM);
+        })();
         if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
       })();
     </script>

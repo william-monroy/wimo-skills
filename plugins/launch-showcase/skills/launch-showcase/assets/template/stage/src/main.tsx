@@ -13,10 +13,18 @@ import { SCENES } from "./scenes";
 
 export const DURATION = SCENES.reduce((d, s) => Math.max(d, s.to), 0);
 export { FILM_DURATION } from "./kit";
+/** The scenes' windows in drawing order, for the checks of scripts/stage.mjs. */
+export const WINDOWS = SCENES.map(({ id, from, to, opaque }) => ({ id, from, to, opaque: !!opaque }));
 
-setup();
+let ready = false;
 
 export function mount(el: HTMLElement, lang: Lang = "en") {
+  // Global switches run on the first mount, not when the bundle loads: scripts/stage.mjs loads
+  // the bundle outside a page to read the film's length.
+  if (!ready) {
+    setup();
+    ready = true;
+  }
   const slots = SCENES.map((s) => {
     const node = document.createElement("section");
     node.className = "sc-scene stage";

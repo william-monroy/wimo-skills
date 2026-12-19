@@ -13,6 +13,8 @@ export interface Scene<S = unknown> {
   id: string;
   from: number;
   to: number;
+  /** The scene covers the whole frame (a statement card): what is drawn below it does not show. */
+  opaque?: boolean;
   state?: (t: number, lang: Lang) => S;
   view: (lang: Lang, state: S) => ReactNode;
   paint: (t: number, el: HTMLElement, lang: Lang) => void;

@@ -26,13 +26,20 @@ function frames(file) {
 
 const spans = readdirSync(dir)
   .filter((f) => f.startsWith(prefix) && f.endsWith(".mp4"))
-  .map((f) => ({ file: join(dir, f), start: Math.round(Number(f.slice(prefix.length, -4)) * FPS) }))
+  .map((f) => {
+    const s = f.slice(prefix.length, -4);
+    if (!/^\d+(\.\d+)?$/.test(s)) throw new Error(`${join(dir, f)}: not a span (expected ${prefix}<seconds>.mp4); move it out of ${dir}`);
+    return { file: join(dir, f), start: Math.round(Number(s) * FPS) };
+  })
   .sort((x, y) => x.start - y.start);
 if (!spans.length) throw new Error(`no ${prefix}*.mp4 in ${dir}`);
 
 const end = Math.round(filmDuration() * FPS);
 let at = 0;
 for (const s of spans) {
+  if (at >= end && s.start >= end) {
+    throw new Error(`${s.file} starts at ${(s.start / FPS).toFixed(2)} s, after the film's end at ${(end / FPS).toFixed(2)} s: remove it`);
+  }
   if (s.start !== at) {
     const what = s.start > at ? "a gap" : "an overlap";
     throw new Error(`${what} at ${(Math.min(at, s.start) / FPS).toFixed(2)} s: ${s.file} starts at ${(s.start / FPS).toFixed(2)} s, the previous span ends at ${(at / FPS).toFixed(2)} s. Remove it or redo the span with the grid's limits.`);

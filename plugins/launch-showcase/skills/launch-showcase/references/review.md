@@ -30,7 +30,7 @@ Look at the sheet, then at full size frames of every scene (`ffmpeg -ss <t> -i <
 - Charts whole: axes, labels and legends inside their cards, every series drawn, in the brand's
   colors.
 - No ghost frames, no gray dissolves, no empty frames at scene starts (3 fps sheet of the render).
-- Cuts on the beat: `python3 -I scripts/beatcheck.py <video> <bpm> <phase>`; within one frame is
+- Cuts on the beat: `python3 -I tools/beatcheck.py <video> <bpm> <phase>` (in the project); within one frame is
   on the beat, two or three frames early still reads as on it, late does not.
 - Sound: `ffmpeg -i <final> -af ebur128=peak=true -f null -` gives about -14 LUFS and a peak
   under -0.5 dBFS.

@@ -1,18 +1,35 @@
 // One capture at a time: renders and stills each start a browser, and several at once starve the
 // machine. `withLock` waits for the others to finish, then runs.
-// The lock is a folder with the owner's pid. It is taken over when that process is gone, or after
-// STALE_MS whatever the pid says (a render of one span takes minutes, never hours).
+// The lock is a folder with the owner's pid. A lock is taken over only when its owner process is
+// gone (or when it has no pid after a minute, a crash between creating it and writing the pid);
+// a live owner is waited for however long it takes. Only the owner removes it.
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LOCK = ".hyperframes/capture.lock";
-const STALE_MS = 3 * 60 * 60 * 1000;
+const PID = join(LOCK, "pid");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-let held = false;
+function owner() {
+  try {
+    const pid = Number(readFileSync(PID, "utf8"));
+    return Number.isInteger(pid) && pid > 0 ? pid : null;
+  } catch {
+    return null;
+  }
+}
+
+function alive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === "EPERM";
+  }
+}
+
 const release = () => {
-  if (held) rmSync(LOCK, { recursive: true, force: true });
-  held = false;
+  if (owner() === process.pid) rmSync(LOCK, { recursive: true, force: true });
 };
 // Registered once for the process, however many spans take the lock.
 process.once("SIGINT", () => {
@@ -25,20 +42,11 @@ process.once("SIGTERM", () => {
 });
 process.once("exit", release);
 
-function alive(pid) {
+function abandoned() {
+  const pid = owner();
+  if (pid !== null) return !alive(pid);
   try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e) {
-    return e.code === "EPERM";
-  }
-}
-
-function stale() {
-  try {
-    if (Date.now() - statSync(LOCK).mtimeMs > STALE_MS) return true;
-    const pid = Number(readFileSync(join(LOCK, "pid"), "utf8"));
-    return Number.isInteger(pid) && pid > 0 && !alive(pid);
+    return Date.now() - statSync(LOCK).mtimeMs > 60 * 1000;
   } catch {
     return false;
   }
@@ -46,16 +54,19 @@ function stale() {
 
 export async function withLock(run) {
   mkdirSync(".hyperframes", { recursive: true });
-  const started = Date.now();
+  let said = false;
   for (;;) {
     try {
       mkdirSync(LOCK);
-      writeFileSync(join(LOCK, "pid"), String(process.pid));
-      held = true;
+      writeFileSync(PID, String(process.pid));
       break;
     } catch {
-      if (stale()) rmSync(LOCK, { recursive: true, force: true });
-      if (Date.now() - started > 3 * 60 * 60 * 1000) throw new Error("capture lock: waited 3 hours, giving up");
+      if (abandoned()) {
+        rmSync(LOCK, { recursive: true, force: true });
+        continue;
+      }
+      if (!said) console.log(`capture lock: held by pid ${owner() ?? "?"}, waiting`);
+      said = true;
       await sleep(1500);
     }
   }
