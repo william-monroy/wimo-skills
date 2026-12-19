@@ -46,19 +46,25 @@ function abandoned() {
   return pid !== null ? !alive(pid) : olderThan(LOCK, 60 * 1000);
 }
 
-/** Clears an abandoned lock; one waiter at a time, checking again once it holds TAKEOVER. */
+/**
+ * Clears an abandoned lock; one waiter at a time, checking again once it holds TAKEOVER.
+ * Returns false when another waiter holds TAKEOVER. A TAKEOVER left by a killed process is
+ * removed after 60 s; two waiters that both see it stale at that moment may both clear it,
+ * which needs a SIGKILL inside that window and is accepted.
+ */
 function clearAbandoned() {
   if (olderThan(TAKEOVER, 60 * 1000)) rmSync(TAKEOVER, { recursive: true, force: true });
   try {
     mkdirSync(TAKEOVER);
   } catch {
-    return;
+    return false;
   }
   try {
     if (abandoned()) rmSync(LOCK, { recursive: true, force: true });
   } finally {
     rmSync(TAKEOVER, { recursive: true, force: true });
   }
+  return true;
 }
 
 const release = () => {
@@ -86,7 +92,8 @@ export async function withLock(run) {
       break;
     } catch {
       if (abandoned()) {
-        clearAbandoned();
+        // Yield while another waiter clears it, so signals still reach this process.
+        if (!clearAbandoned()) await sleep(100);
         continue;
       }
       if (Date.now() - started > GIVE_UP_MS) {

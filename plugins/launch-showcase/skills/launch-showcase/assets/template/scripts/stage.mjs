@@ -20,7 +20,7 @@ const r = spawnSync(cmd, args, { stdio: "inherit" });
 if (r.status !== 0) process.exit(r.status ?? 1);
 
 function fromKit() {
-  const m = /^export const FILM_DURATION(?:: number)? = (.+?);?\s*$/m.exec(readFileSync("stage/src/kit.ts", "utf8"));
+  const m = /^export const FILM_DURATION(?:: number)? = ([^;\n]+?);?\s*(?:\/\/.*)?$/m.exec(readFileSync("stage/src/kit.ts", "utf8"));
   if (!m) throw new Error("stage/src/kit.ts: export const FILM_DURATION not found");
   if (!/^\d+(\.\d+)?$/.test(m[1].trim())) {
     throw new Error(`stage/src/kit.ts: FILM_DURATION is an expression (${m[1].trim()}), which only the bundle can evaluate and the bundle did not load: write it as a number of seconds`);
