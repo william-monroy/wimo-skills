@@ -1,12 +1,15 @@
 // Time and DOM helpers of the showcase. Every visual state is a pure function of the time t (in
 // seconds of the film), so HyperFrames can seek any frame in any order.
 
+import config from "../../showcase.config.json";
+
 /**
- * The music's grid, measured on the edited track (scripts/beatcheck.py prints it): BPM and the
- * time of beat 0. Every scene is placed in beats, never in seconds.
+ * The music's grid, from showcase.config.json (music.bpm and music.phase, the only place to set
+ * them): BPM and the time of beat 0, a downbeat, in the edited track. Every scene is placed in
+ * beats, never in seconds.
  */
-export const BPM = 105;
-export const PHASE = 0.369;
+export const BPM: number = config.music.bpm;
+export const PHASE: number = config.music.phase;
 export const BEAT = 60 / BPM;
 /** Time of beat m of the edited track. */
 export const tb = (m: number) => PHASE + m * BEAT;
@@ -109,7 +112,10 @@ export const tr = (x = 0, y = 0, s = 1, r = 0) =>
 /** The first characters of s at progress p of typing it. */
 export const typed = (s: string, p: number) => s.slice(0, Math.floor(clamp(p) * s.length + 1e-6));
 
-/** The length of the film in seconds; scripts/stage.mjs copies it to assets/showcase/duration.txt. */
+/**
+ * The length of the film in seconds. scripts/stage.mjs checks it against the end of the last scene
+ * (DURATION in main.tsx, read from the built bundle) and writes it to assets/showcase/duration.txt.
+ */
 export const FILM_DURATION = 20.0;
 
 /** A camera transform: perspective, then translate, rotations (degrees) and scale. */

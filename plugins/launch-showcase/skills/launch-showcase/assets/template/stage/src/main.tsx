@@ -12,6 +12,7 @@ import type { Lang } from "./scene";
 import { SCENES } from "./scenes";
 
 export const DURATION = SCENES.reduce((d, s) => Math.max(d, s.to), 0);
+export { FILM_DURATION } from "./kit";
 
 setup();
 

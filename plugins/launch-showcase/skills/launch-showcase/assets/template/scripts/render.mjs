@@ -2,7 +2,11 @@
 // bundle (build it first: node scripts/stage.mjs).
 //   node scripts/render.mjs [--lang en] [--span 25] [--from s] [--to s] [--crf 10] [--no-join]
 //     writes renders/<name>-<lang>-picture.mp4 (no sound; finish.mjs adds the music). --no-join
-//     keeps the spans as renders/<name>-<lang>-from-<s>.mp4 and stops, to redo part of a picture.
+//     keeps the spans as renders/<name>-<lang>-from-<s>.mp4 and stops, to redo part of a picture
+//     and join it again (scripts/join.mjs). Spans start on the grid of --span seconds (0, 25, 50,
+//     ...): a span is redone with the grid's limits (--from 25 --to 50). A range off the grid is
+//     a review render and goes to renders/review/, where join.mjs never looks. A --no-join render
+//     of the whole film first removes the old spans.
 //   node scripts/render.mjs --stills 3.2,9.5 [--stills-dir <dir>] [--lang en]
 //     writes stills at film times into <dir>/<lang>/. Each still loads a fresh page, so stills do
 //     not show what only a sequential render shows (state left over from earlier frames): always
@@ -11,7 +15,7 @@
 // under .hyperframes/mount/showcase/, joined afterwards. Every heavy command goes through the
 // heavy lock (FILM_HEAVY_LOCK) at background priority with one worker.
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { config, filmDuration, takeFlag } from "./args.mjs";
 import { heavy, lowPriority } from "./heavy.mjs";
@@ -44,9 +48,11 @@ function mount(span) {
   const html = readFileSync(SEQUENCE, "utf8").replace(/data-duration="[\d.]+"/g, `data-duration="${seconds}"`);
   writeFileSync(join(mountDir, "index.html"), html);
   cpSync("assets/vendor", join(mountDir, "assets", "vendor"), { recursive: true });
-  for (const dir of ["stage", "fonts", "brand"]) {
-    const src = join("assets/showcase", dir);
-    if (existsSync(src)) cpSync(src, join(mountDir, "assets", "showcase", dir), { recursive: true });
+  // Everything under assets/showcase/ (stage, fonts, brand, images...) but the music, which only
+  // finish.mjs uses.
+  for (const entry of readdirSync("assets/showcase")) {
+    if (entry === "music") continue;
+    cpSync(join("assets/showcase", entry), join(mountDir, "assets", "showcase", entry), { recursive: true });
   }
   writeFileSync(
     join(mountDir, "assets", "showcase", "span.js"),
@@ -72,12 +78,19 @@ if (stills) {
   process.exit(0);
 }
 
-const outDir = resolve("renders");
-mkdirSync(outDir, { recursive: true });
-const parts = [];
 const a = Math.round(from * FPS);
 const b = Math.round(to * FPS);
 const step = Math.round(spanMax * FPS);
+const end = Math.round(duration * FPS);
+// Spans that join.mjs can join start on the grid and end on it or at the film's end.
+const onGrid = a % step === 0 && (b === end || b % step === 0) && a < b && b <= end;
+const outDir = resolve(noJoin && !onGrid ? "renders/review" : "renders");
+mkdirSync(outDir, { recursive: true });
+if (noJoin && !onGrid) console.log(`render ${lang}: ${from} to ${to} s is off the ${spanMax} s grid, a review render in ${outDir}`);
+if (noJoin && onGrid && a === 0 && b === end) {
+  for (const f of readdirSync(outDir)) if (f.startsWith(`${NAME}-${lang}-from-`) && f.endsWith(".mp4")) rmSync(join(outDir, f));
+}
+const parts = [];
 for (let f = a, i = 0; f < b; f += step, i++) {
   const span = { from: f / FPS, to: Math.min(b, f + step) / FPS };
   // Mounted right before its own render: a stage rebuilt meanwhile is picked up by later spans.

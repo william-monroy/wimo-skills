@@ -9,8 +9,14 @@ and light. Every round ends on a real render of the parts that changed:
 
 ```sh
 pnpm run render --from 20 --to 45 --no-join
-ffmpeg -i renders/<name>-en-from-20.00.mp4 -vf "fps=3,scale=320:180,tile=10x8:padding=4" -frames:v 1 sheet.jpg
+ffmpeg -i renders/review/<name>-en-from-20.00.mp4 -vf "fps=3,scale=320:180,tile=10x8:padding=4" -frames:v 1 sheet.jpg
 ```
+
+A range off the span grid (25 s by default: 0, 25, 50, ...) is a review render: it goes to
+`renders/review/` and never into the film. To fix part of the film, redo whole spans with the
+grid's limits (`--from 25 --to 50 --no-join`), then `pnpm run join` (it stops on a gap or an
+overlap) and `pnpm run finish`. A `--no-join` render of the whole film removes the old spans
+first.
 
 Look at the sheet, then at full size frames of every scene (`ffmpeg -ss <t> -i <file> -frames:v 1`).
 

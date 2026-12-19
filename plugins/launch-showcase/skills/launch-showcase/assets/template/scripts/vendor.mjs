@@ -1,4 +1,4 @@
-// Copies the browser build of GSAP from node_modules into assets/vendor/, where the overlay
+// Copies the browser build of GSAP from node_modules into assets/vendor/, where the sequence page
 // loads it. GSAP is installed from npm under its own license (https://gsap.com/standard-license)
 // and is not redistributed with this template. Runs on `pnpm install` (postinstall).
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";

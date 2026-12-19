@@ -1,0 +1,4 @@
+# pnpm 11 and later ask before running dependencies' build scripts. None is needed here: esbuild
+# ships its binary as a platform package.
+allowBuilds:
+  esbuild: false

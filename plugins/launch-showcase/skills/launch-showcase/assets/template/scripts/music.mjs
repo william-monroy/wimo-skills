@@ -4,7 +4,7 @@
 // writes assets/showcase/music/showcase-music.wav (PCM 24 bit, 48 kHz).
 //
 // music.cut = [from, to] removes beats from..to-1 of the track (measure the grid first with
-// scripts/beatcheck.py --track, and check with --cut that both sides share their harmony). The
+// tools/music.py, and check with tools/cutcheck.py that both sides of the cut share their harmony). The
 // join is an equal power crossfade (music.crossfade seconds) that ends 5 ms after the downbeat,
 // so the downbeat after the cut arrives at full level. Then two pass loudness normalisation to
 // music.loudness LUFS integrated and music.truePeak dBTP, and silence to the film's end.

@@ -80,6 +80,5 @@ export default {
     minify: false,
     cssCodeSplit: false,
     lib: { entry: resolve(here, "src/main.tsx"), formats: ["iife"], name: "ShowcaseStage", fileName: () => "stage.js", cssFileName: "stage" },
-    rollupOptions: { output: { inlineDynamicImports: true } },
   },
 };

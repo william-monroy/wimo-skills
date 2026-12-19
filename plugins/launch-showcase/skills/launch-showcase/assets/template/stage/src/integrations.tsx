@@ -11,7 +11,7 @@
 import type { ReactNode } from "react";
 import type { Lang } from "./scene";
 
-export const LOCALES: Record<Lang, string> = { en: "en-US", es: "es-MX" };
+export const LOCALES: Record<Lang, string> = { en: "en-US", es: "es" };
 
 export function wrap(_lang: Lang, node: ReactNode): ReactNode {
   return node;

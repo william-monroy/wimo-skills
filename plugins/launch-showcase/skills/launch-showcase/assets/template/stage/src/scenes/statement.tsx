@@ -48,7 +48,6 @@ export function statement(id: string, fromBeat: number, toBeat: number, lines: L
       css(one(el, "aurora"), { opacity: (0.55 * inP * (1 - outP)).toFixed(4) });
       const eyebrow = el.querySelector<HTMLElement>('[data-k="eyebrow"]');
       if (eyebrow) show(eyebrow, inP * (1 - outP), `translateY(${lerp(10, 0, inP).toFixed(2)}px)`);
-      one(el, "block");
       const nodes = el.querySelectorAll<HTMLElement>('[data-k="line"]');
       lines.forEach((l, i) => {
         const p = ease.out4(prog(t, tb(l.at) - 0.04, tb(l.at) + 0.5));

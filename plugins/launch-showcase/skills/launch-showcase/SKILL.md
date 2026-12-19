@@ -35,9 +35,13 @@ All paths below are relative to this skill's directory.
    components, charts, languages, integrations), audience, languages of the film, brand (colors,
    fonts, logo, what never goes on screen). Only what is published today goes on screen.
 2. **Music.** Instrumental, licensed for the use (read the license, record it next to the track).
-   Measure the grid: `python3 -I scripts/music.py <track> beats.json`. Never trust a catalogue
+   Measure the grid: `python3 -I tools/music.py <track> beats.json`. Never trust a catalogue
    BPM. To shorten it, cut whole bars between downbeats and check the join with
-   `python3 -I scripts/cutcheck.py <track> <bpm> <phase> <from> <to>`. Set `showcase.config.json`.
+   `python3 -I tools/cutcheck.py <track> <bpm> <phase> <from> <to>`. The grid lives only in
+   `showcase.config.json` (`music.bpm`, `music.phase`); the stage reads it from there. `phase` is
+   the time in seconds of beat 0, a downbeat, in the edited track: run `music.py` on the edited
+   track (`pnpm run music` writes it) and take `downbeats[0]`, the first downbeat
+   (`beats[downbeatPhase]`), not `downbeatPhase`, which is an index.
 3. **Beat map.** Sections in beats (`references/structure.md`): intro and logo, mosaic, a stop bar
    statement, a run of one component family per 4 beats, a break statement, the agent or workflow
    part, a full screen assembling, a break, accessibility and languages, theming, the count, the
@@ -50,7 +54,9 @@ All paths below are relative to this skill's directory.
    real span render (`pnpm run render --from a --to b --no-join`) of every part you changed: some
    faults only appear when frames are painted in sequence (see `references/review.md`).
 6. **Full render and finish.** `pnpm run music`, `pnpm run render --no-join`, `pnpm run join`,
-   `pnpm run finish`. Spans of 25 s; redo one span with `--from/--to --no-join` and join again.
+   `pnpm run finish`. Spans of 25 s on a fixed grid (0, 25, 50, ...). Redo one span with the
+   grid's limits (`pnpm run render --from 25 --to 50 --no-join`) and join again; `join` refuses
+   gaps and overlaps. A range off the grid is a review render and goes to `renders/review/`.
 7. **Review, at least two rounds on real frames.** `references/review.md`: every text in every
    language, every component state, readability at 1080p, no ghost frames, charts whole, cuts on
    the beat (`python3 -I scripts/beatcheck.py <video> <bpm> <phase>`), loudness.
@@ -64,6 +70,8 @@ All paths below are relative to this skill's directory.
   components keeps a stable identity (module level), or charts restart their morphs.
 - CSS transitions are off on the stage; CSS animations are paused and seeked to the film time;
   JavaScript entry animations are skipped and settled (`settleMotion`).
+- The film's length is `FILM_DURATION` in `stage/src/kit.ts`, and the last scene ends there:
+  `pnpm run stage` reads both from the bundle and stops if they differ.
 - Inactive scenes are hidden and clipped; later scenes draw above earlier ones, so a scene that
   starts early stays transparent until its beat. Prefer hard cuts on the beat to dissolves.
 - Images (avatars, logos) are local files under `assets/showcase/`; the render never needs the
@@ -77,3 +85,4 @@ All paths below are relative to this skill's directory.
 - `references/review.md`: review rounds, checklists, what only a real render shows.
 - `scripts/`: `new-project.sh`, `music.py` (grid), `cutcheck.py` (music cut), `beatcheck.py`
   (cuts on the beat), `sheet.py` (contact sheets), `heavy.sh` (the lock for shell commands).
+  `new-project.sh` copies the Python tools and `heavy.sh` into the project's `tools/`.
