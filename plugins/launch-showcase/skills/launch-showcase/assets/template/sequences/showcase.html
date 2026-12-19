@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Product showcase</title>
+    <!--
+      The showcase (16:9). The stage bundle (assets/showcase/stage, built from stage/ with
+      scripts/stage.mjs) renders the product's real components; this page mounts it and registers
+      one paused timeline whose every update paints the frame at its time. scripts/render.mjs
+      mounts this page under .hyperframes/mount/ as index.html with the span's duration, language
+      and start. Put the brand's fonts in assets/showcase/fonts/ and keep the families below.
+    -->
+    <style>
+      @font-face { font-family: "ShowcaseSans"; src: url("assets/showcase/fonts/sans.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+      @font-face { font-family: "ShowcaseMono"; src: url("assets/showcase/fonts/mono.woff2") format("woff2"); font-weight: 400 600; font-display: block; }
+      @font-face { font-family: "ShowcaseSerif"; src: url("assets/showcase/fonts/serif-light.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: block; }
+      @font-face { font-family: "ShowcaseSerif"; src: url("assets/showcase/fonts/serif-light-italic.woff2") format("woff2"); font-weight: 300; font-style: italic; font-display: block; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #14161c; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #14161c; }
+      #stage { position: absolute; inset: 0; }
+    </style>
+    <link rel="stylesheet" href="assets/showcase/stage/stage.css" />
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080">
+      <div id="stage"></div>
+    </div>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/showcase/stage/stage.js"></script>
+    <script src="assets/showcase/span.js"></script>
+    <script>
+      // The timeline is registered right away, so HyperFrames does not wait for it. The async setup
+      // (fonts, mounting the stage, the first paint) is declared as window.__hf.buildReady.showcase, which HyperFrames
+      // awaits before the first frame. Setup never awaits requestAnimationFrame: during a render
+      // animation frames wait for the first frame, so such a setup would never finish.
+      (() => {
+        const SPAN = window.SHOWCASE_SPAN || {};
+        const LANG = SPAN.lang || "en";
+        const FROM = SPAN.from || 0;
+        const FPS = SPAN.fps || 30;
+        // Mounted once the fonts are in, so components measure their text with the right font.
+        let stage = null;
+        const duration = Number(document.getElementById("root").dataset.duration);
+        const proxy = { v: 0 };
+        const tl = gsap.timeline({
+          paused: true,
+          defaults: { ease: "none" },
+          onUpdate() {
+            // Snap to the frame so a seek between frames paints the frame it belongs to.
+            if (stage) stage.paint(FROM + Math.round(tl.time() * FPS) / FPS);
+          },
+        });
+        tl.to(proxy, { v: 1, duration }, 0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        window.__hf = window.__hf || {};
+        window.__hf.buildReady = window.__hf.buildReady || {};
+        window.__hf.buildReady.showcase = (async () => {
+          // A missing font file resolves too (the fallback is used): check the stills.
+          await Promise.all(
+            ['400 16px "ShowcaseSans"', '600 16px "ShowcaseSans"', '500 16px "ShowcaseMono"', '300 100px "ShowcaseSerif"', 'italic 300 100px "ShowcaseSerif"'].map((f) =>
+              document.fonts.load(f).catch(() => null),
+            ),
+          );
+          stage = ShowcaseStage.mount(document.getElementById("stage"), LANG);
+          await document.fonts.ready;
+          stage.paint(FROM);
+        })();
+        if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+      })();
+    </script>
+  </body>
+</html>

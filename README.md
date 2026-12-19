@@ -30,6 +30,7 @@ Without Claude Code, copy a skill folder (for example
 | Plugin | Version | What it does |
 | --- | --- | --- |
 | [`launch-film`](plugins/launch-film) | 0.1.0 | A vertical launch film (1080x1920, 60 to 75 s) cut to music for any product: script formula, licensed footage, beat measurement, an EDL, a three stage ffmpeg and HyperFrames render, review rounds |
+| [`launch-showcase`](plugins/launch-showcase) | 0.1.0 | A horizontal launch showcase (1920x1080, 60 to 90 s) for a UI product made of its real React components, rendered frame by frame in HyperFrames and cut to the music: beat map, stage template, span renders, review rounds |
 
 ## How it is organized
 

@@ -1,0 +1,13 @@
+{
+  "name": "product-showcase",
+  "fps": 30,
+  "music": {
+    "source": "assets/showcase/music/track.mp3",
+    "bpm": 105,
+    "phase": 0.369,
+    "cut": null,
+    "crossfade": 0.05,
+    "loudness": -14,
+    "truePeak": -1
+  }
+}
