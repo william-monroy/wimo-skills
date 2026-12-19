@@ -12,7 +12,28 @@
       "source": "./plugins/launch-film",
       "description": "Make a vertical launch film cut to music: licensed footage, one word per beat, a typed wordmark, a three stage ffmpeg and HyperFrames pipeline",
       "category": "creative",
-      "keywords": ["video", "film", "launch", "hyperframes", "ffmpeg", "motion"]
+      "keywords": [
+        "video",
+        "film",
+        "launch",
+        "hyperframes",
+        "ffmpeg",
+        "motion"
+      ]
+    },
+    {
+      "name": "launch-showcase",
+      "source": "./plugins/launch-showcase",
+      "description": "Make a horizontal launch showcase from a product's real React components, rendered frame by frame in HyperFrames and cut to the music",
+      "category": "creative",
+      "keywords": [
+        "video",
+        "showcase",
+        "launch",
+        "hyperframes",
+        "react",
+        "components"
+      ]
     }
   ]
 }

@@ -1,0 +1,8 @@
+node_modules/
+.hyperframes/
+renders/
+assets/vendor/
+assets/showcase/stage/
+assets/showcase/duration.txt
+assets/showcase/music/*.mp3
+assets/showcase/music/*.wav

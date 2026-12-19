@@ -1,0 +1,57 @@
+/* Styles of the stage: Tailwind, the library's own stylesheet and the few classes of the film.
+   Add the library's CSS import below (for example @import "@acme/ui/styles.css";) and an @source
+   line for every folder whose class names Tailwind must see. */
+@import "tailwindcss";
+
+@source "./";
+
+/* Fonts: declared by sequences/showcase.html with @font-face; set the families here. */
+@theme inline {
+  --font-sans: "ShowcaseSans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "ShowcaseMono", ui-monospace, monospace;
+}
+
+/* The film is a function of time: no CSS transition may run on its own. */
+.stage *,
+.stage *::before,
+.stage *::after {
+  transition: none !important;
+}
+
+.sc-scene {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+}
+
+/* A statement on the dark brand surface: a large serif line, the second one in italic. */
+.sc-statement {
+  font-family: "ShowcaseSerif", ui-serif, Georgia, serif;
+  font-weight: 300;
+  color: #f4f4f4;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+}
+.sc-italic {
+  font-style: italic;
+}
+.sc-eyebrow {
+  font-family: "ShowcaseMono", ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* A product card on the light canvas; a shadow only where the product sits over light. */
+.sc-card {
+  background: var(--sc-surface, #fff);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 18px 50px -18px rgb(0 0 0 / 0.25);
+}
+[data-theme="dark"] .sc-card {
+  box-shadow: none;
+}
