@@ -15,9 +15,10 @@ not a screen recording and not a mockup: a small React app (the stage) renders t
 components, and HyperFrames seeks it frame by frame. Every frame is a function of the film time,
 so any frame can be rendered, in any order, at full quality.
 
-Paths under `scripts/`, `references/` and `assets/` are relative to this skill's directory.
-Paths under `tools/`, `stage/`, `renders/` and `pnpm run ...` commands are inside the project that
-`scripts/new-project.sh` creates (it copies the Python tools and `heavy.sh` into `tools/`).
+Paths under `scripts/`, `references/` and `assets/template/` are relative to this skill's
+directory. Paths under `tools/`, `stage/`, `sequences/`, `assets/showcase/`, `renders/` and the
+`pnpm run ...` commands are inside the project that `scripts/new-project.sh` creates (it copies
+`assets/template/` into the project and the Python tools and `heavy.sh` into `tools/`).
 
 ## Before you start
 
@@ -72,8 +73,12 @@ Paths under `tools/`, `stage/`, `renders/` and `pnpm run ...` commands are insid
   components keeps a stable identity (module level), or charts restart their morphs.
 - CSS transitions are off on the stage; CSS animations are paused and seeked to the film time;
   JavaScript entry animations are skipped and settled (`settleMotion`).
-- The film's length is `FILM_DURATION` in `stage/src/kit.ts`, and the last scene ends there:
-  `pnpm run stage` reads both from the bundle and stops if they differ.
+- The film's length is `FILM_DURATION` in `stage/src/kit.ts`, and the last scene ends there; a
+  closing card holds to it with `statement(..., { until: FILM_DURATION })`. `pnpm run stage`
+  reads both from the bundle and stops if they differ. It also stops when a scene shows again
+  after a full frame scene (`opaque: true`, as every statement) that covered it ends. If the
+  bundle cannot load outside a page (a library touches the DOM when imported), it warns, takes
+  the length from `kit.ts` and checks neither.
 - Inactive scenes are hidden and clipped; later scenes draw above earlier ones, so a scene that
   starts early stays transparent until its beat. Prefer hard cuts on the beat to dissolves.
 - Images (avatars, logos) are local files under `assets/showcase/`; the render never needs the

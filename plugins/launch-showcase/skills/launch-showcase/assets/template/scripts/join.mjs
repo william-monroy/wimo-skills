@@ -38,7 +38,7 @@ const end = Math.round(filmDuration() * FPS);
 let at = 0;
 for (const s of spans) {
   if (at >= end && s.start >= end) {
-    throw new Error(`${s.file} starts at ${(s.start / FPS).toFixed(2)} s, after the film's end at ${(end / FPS).toFixed(2)} s: remove it`);
+    throw new Error(`${s.file} starts at ${(s.start / FPS).toFixed(2)} s, at or after the film's end at ${(end / FPS).toFixed(2)} s: remove it`);
   }
   if (s.start !== at) {
     const what = s.start > at ? "a gap" : "an overlap";

@@ -4,9 +4,19 @@
 
 - `stage/` is a React app built by Vite into one IIFE (`assets/showcase/stage/stage.js`, global
   `ShowcaseStage`) and one stylesheet. No dev server, no network at render time.
-- `sequences/showcase.html` loads fonts, mounts the stage and registers one paused GSAP timeline
-  in `window.__timelines["main"]`; every timeline update calls `stage.paint(t)` with the time
-  snapped to the frame. HyperFrames seeks that timeline.
+- `sequences/showcase.html` registers one paused GSAP timeline in `window.__timelines["main"]`
+  right away, and declares the async setup as `window.__hf.buildReady.showcase`: it loads the
+  fonts, then mounts the stage (so components measure text with the right font) and paints the
+  first frame. HyperFrames awaits that promise before the first frame. Every timeline update
+  calls `stage.paint(t)` with the time snapped to the frame. Setup never awaits
+  `requestAnimationFrame`: during a render animation frames wait for the first frame, and the
+  render would wait 45 s per span for the timeline.
+- `scripts/stage.mjs` builds the stage and checks it from the bundle: `FILM_DURATION` equals the
+  end of the last scene, and no scene shows again after a full frame scene that covered it ends
+  (a scene with `opaque: true`; every `statement()` is). Hold a closing card to the end with
+  `statement(..., { until: FILM_DURATION })`. Global switches run in `setup()` on the first
+  mount, so the bundle loads outside a page; if a library still touches the DOM when imported,
+  the checks are skipped with a warning and the length comes from `kit.ts`.
 - `render.mjs` renders the film in spans (25 s by default), each a separate HyperFrames render of
   a mount under `.hyperframes/mount/`, with the span's start passed in `span.js`.
 

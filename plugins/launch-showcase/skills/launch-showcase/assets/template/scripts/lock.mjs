@@ -1,13 +1,18 @@
 // One capture at a time: renders and stills each start a browser, and several at once starve the
 // machine. `withLock` waits for the others to finish, then runs.
-// The lock is a folder with the owner's pid. A lock is taken over only when its owner process is
-// gone (or when it has no pid after a minute, a crash between creating it and writing the pid);
-// a live owner is waited for however long it takes. Only the owner removes it.
+// The lock is a folder with the owner's pid; only the owner removes it. A lock whose owner process
+// is gone (or that has no pid after a minute, a crash between creating it and writing the pid) is
+// abandoned and cleared, by one waiter at a time: clearing needs a second folder (TAKEOVER, made
+// with an atomic mkdir), and the waiter that gets it checks again before removing anything, so it
+// never removes a lock another waiter has just taken. A live owner is never robbed: after
+// GIVE_UP_MS of waiting it stops and asks for a look (a pid reused by another process looks alive).
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LOCK = ".hyperframes/capture.lock";
 const PID = join(LOCK, "pid");
+const TAKEOVER = ".hyperframes/capture.lock.takeover";
+const GIVE_UP_MS = 6 * 60 * 60 * 1000;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function owner() {
@@ -28,6 +33,34 @@ function alive(pid) {
   }
 }
 
+const olderThan = (path, ms) => {
+  try {
+    return Date.now() - statSync(path).mtimeMs > ms;
+  } catch {
+    return false;
+  }
+};
+
+function abandoned() {
+  const pid = owner();
+  return pid !== null ? !alive(pid) : olderThan(LOCK, 60 * 1000);
+}
+
+/** Clears an abandoned lock; one waiter at a time, checking again once it holds TAKEOVER. */
+function clearAbandoned() {
+  if (olderThan(TAKEOVER, 60 * 1000)) rmSync(TAKEOVER, { recursive: true, force: true });
+  try {
+    mkdirSync(TAKEOVER);
+  } catch {
+    return;
+  }
+  try {
+    if (abandoned()) rmSync(LOCK, { recursive: true, force: true });
+  } finally {
+    rmSync(TAKEOVER, { recursive: true, force: true });
+  }
+}
+
 const release = () => {
   if (owner() === process.pid) rmSync(LOCK, { recursive: true, force: true });
 };
@@ -42,18 +75,9 @@ process.once("SIGTERM", () => {
 });
 process.once("exit", release);
 
-function abandoned() {
-  const pid = owner();
-  if (pid !== null) return !alive(pid);
-  try {
-    return Date.now() - statSync(LOCK).mtimeMs > 60 * 1000;
-  } catch {
-    return false;
-  }
-}
-
 export async function withLock(run) {
   mkdirSync(".hyperframes", { recursive: true });
+  const started = Date.now();
   let said = false;
   for (;;) {
     try {
@@ -62,8 +86,13 @@ export async function withLock(run) {
       break;
     } catch {
       if (abandoned()) {
-        rmSync(LOCK, { recursive: true, force: true });
+        clearAbandoned();
         continue;
+      }
+      if (Date.now() - started > GIVE_UP_MS) {
+        throw new Error(
+          `capture lock: held by pid ${owner() ?? "?"} for over ${GIVE_UP_MS / 3600000} hours. If no capture is running (the pid may belong to another program now), remove ${LOCK} and run again.`,
+        );
       }
       if (!said) console.log(`capture lock: held by pid ${owner() ?? "?"}, waiting`);
       said = true;
