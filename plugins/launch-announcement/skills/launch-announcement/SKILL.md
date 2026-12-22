@@ -32,7 +32,7 @@ the README. The post covers what its readers have not been told yet: a 2.1 can i
 2.0 if nobody announced it. Something released that takes work to get (build it yourself, ask for access)
 is in the post, and how to get it is in the first reply.
 
-If a version brings fewer than four things worth a line, say so and offer two ways out: a post about
+If a version brings fewer than five things worth a line, say so and offer two ways out: a post about
 its one big thing, with three lines, or one that gathers the versions since the last announcement and is
 titled with the product and the theme, not the number. If you cannot tell what was announced before, write the
 post for this version and ask.
