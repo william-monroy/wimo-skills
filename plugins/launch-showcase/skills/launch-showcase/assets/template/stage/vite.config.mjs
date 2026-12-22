@@ -79,6 +79,12 @@ export default {
     emptyOutDir: true,
     minify: false,
     cssCodeSplit: false,
+    rollupOptions: {
+      // "use client" at the top of a library's files means nothing here, and there can be hundreds.
+      onwarn(warning, warn) {
+        if (warning.code !== "MODULE_LEVEL_DIRECTIVE") warn(warning);
+      },
+    },
     lib: { entry: resolve(here, "src/main.tsx"), formats: ["iife"], name: "ShowcaseStage", fileName: () => "stage.js", cssFileName: "stage" },
   },
 };

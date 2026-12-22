@@ -6,3 +6,6 @@ assets/showcase/stage/
 assets/showcase/duration.txt
 assets/showcase/music/*.mp3
 assets/showcase/music/*.wav
+# Licensed fonts stay out of git. Remove these lines if yours may be redistributed.
+assets/showcase/fonts/*.woff2
+assets/showcase/fonts/*.otf

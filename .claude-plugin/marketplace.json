@@ -38,11 +38,14 @@
     {
       "name": "launch-showcase",
       "source": "./plugins/launch-showcase",
-      "description": "Make a horizontal launch showcase from a product's real React components, rendered frame by frame in HyperFrames and cut to the music",
+      "description": "Make a horizontal product video from a product's real React components and screens, cut to the music: a launch showcase, the story of a new version or a short about one feature",
       "category": "creative",
       "keywords": [
         "video",
         "showcase",
+        "story",
+        "feature",
+        "demo",
         "launch",
         "hyperframes",
         "react",
