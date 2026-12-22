@@ -7,30 +7,47 @@ templates and review checklists, versioned on its own.
 The skills follow the open [Agent Skills](https://agentskills.io) format (a folder with a
 `SKILL.md`), so they also work in other agents that read that format.
 
+## Which one do I need?
+
+| I want | Skill | Ask for it like this |
+| --- | --- | --- |
+| The post that launches a product or a version in Slack, Teams, email or social | [`launch-announcement`](plugins/launch-announcement) | "Write the Slack post for 2.0 from the changelog" |
+| A horizontal video made of my product's real interface | [`launch-showcase`](plugins/launch-showcase) | "Make a launch showcase of our component library" |
+| A vertical film of footage and words, cut to music, for social | [`launch-film`](plugins/launch-film) | "Make a launch film for our product" |
+
+They work together: make the video, then the post that carries it.
+
 ## Install
 
-In Claude Code:
+In Claude Code, add the marketplace once and install what you need:
 
 ```sh
 claude plugin marketplace add william-monroy/wimo-skills
+claude plugin install launch-announcement@wimo-skills
+claude plugin install launch-showcase@wimo-skills
 claude plugin install launch-film@wimo-skills
 ```
 
-Or from inside a session: `/plugin marketplace add william-monroy/wimo-skills`, then pick a plugin
+Restart Claude Code, then ask in your own words, in English or Spanish: each skill loads by itself
+when the request matches. To call one by name, use `/<plugin>:<skill>`, for example
+`/launch-announcement:launch-announcement`.
+
+From inside a session it is `/plugin marketplace add william-monroy/wimo-skills`, then pick a plugin
 in `/plugin`. On a machine without a GitHub SSH key, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` first.
 
 To receive new versions, turn on auto-update for `wimo-skills` under **Marketplaces** in
 `/plugin`, or run `claude plugin marketplace update wimo-skills`.
 
 Without Claude Code, copy a skill folder (for example
-`plugins/launch-film/skills/launch-film`) into the skills folder your agent reads.
+`plugins/launch-announcement/skills/launch-announcement`) into the skills folder your agent reads.
 
 ## Catalogue
 
-| Plugin | Version | What it does |
-| --- | --- | --- |
-| [`launch-film`](plugins/launch-film) | 0.1.0 | A vertical launch film (1080x1920, 60 to 75 s) cut to music for any product: script formula, licensed footage, beat measurement, an EDL, a three stage ffmpeg and HyperFrames render, review rounds |
-| [`launch-showcase`](plugins/launch-showcase) | 0.1.0 | A horizontal launch showcase (1920x1080, 60 to 90 s) for a UI product made of its real React components, rendered frame by frame in HyperFrames and cut to the music: beat map, stage template, span renders, review rounds |
+| Plugin | Version | What it does | Needs |
+| --- | --- | --- | --- |
+| [`launch-announcement`](plugins/launch-announcement) | 0.1.0 | The short post that launches a product, a version or a feature: a promise, one line per benefit with its emoji, a closing line and a link, checked against what is released | Nothing |
+| [`launch-showcase`](plugins/launch-showcase) | 0.1.0 | A horizontal launch showcase (1920x1080, 60 to 90 s) for a UI product made of its real React components, rendered frame by frame in HyperFrames and cut to the music: beat map, stage template, span renders, review rounds | Node.js 20, pnpm, ffmpeg, python3, a React product |
+| [`launch-film`](plugins/launch-film) | 0.1.0 | A vertical launch film (1080x1920, 60 to 75 s) cut to music for any product: script formula, licensed footage, beat measurement, an EDL, a three stage ffmpeg and HyperFrames render, review rounds | Node.js 20, pnpm, ffmpeg, python3 |
 
 ## How it is organized
 

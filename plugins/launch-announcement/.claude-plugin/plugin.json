@@ -1,0 +1,14 @@
+{
+  "name": "launch-announcement",
+  "displayName": "Launch Announcement",
+  "version": "0.1.0",
+  "description": "Write the short post that launches a product or a version in Slack, Teams, email or social: one promise, one line per benefit with its emoji, a closing line and a link, with every claim checked against what is released",
+  "author": {
+    "name": "William Monroy",
+    "url": "https://github.com/william-monroy"
+  },
+  "homepage": "https://github.com/william-monroy/wimo-skills/tree/main/plugins/launch-announcement",
+  "repository": "https://github.com/william-monroy/wimo-skills",
+  "license": "Apache-2.0",
+  "keywords": ["announcement", "launch", "release", "slack", "post", "copywriting", "changelog"]
+}
