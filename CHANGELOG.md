@@ -5,11 +5,11 @@ changelog in `plugins/<plugin>/CHANGELOG.md`. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases use
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-22
 
 ### Added
 
-- `launch-announcement` 0.1.0 and `launch-showcase` 0.1.0 in the catalogue.
+- `launch-announcement` 0.1.0 and `launch-showcase` 0.2.0 in the catalogue.
 - A "Which one do I need?" table in the README, with an example request for each skill, and what each
   plugin needs.
 
