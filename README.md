@@ -1,8 +1,8 @@
 # wimo-skills
 
 Open source agent skills by [William Monroy](https://github.com/william-monroy), packaged as a
-Claude Code plugin marketplace. Each skill is a tested, end to end process with its own scripts,
-templates and review checklists, versioned on its own.
+Claude Code plugin marketplace. Each skill is a tested, end to end process with the scripts,
+templates and checklists it needs, versioned on its own.
 
 The skills follow the open [Agent Skills](https://agentskills.io) format (a folder with a
 `SKILL.md`), so they also work in other agents that read that format.
@@ -36,7 +36,8 @@ From inside a session it is `/plugin marketplace add william-monroy/wimo-skills`
 in `/plugin`. On a machine without a GitHub SSH key, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` first.
 
 To receive new versions, turn on auto-update for `wimo-skills` under **Marketplaces** in
-`/plugin`, or run `claude plugin marketplace update wimo-skills`.
+`/plugin`, or run `claude plugin marketplace update wimo-skills`, then
+`claude plugin update <plugin>@wimo-skills` for each plugin, and restart Claude Code.
 
 Without Claude Code, copy a skill folder (for example
 `plugins/launch-announcement/skills/launch-announcement`) into the skills folder your agent reads.
@@ -46,8 +47,8 @@ Without Claude Code, copy a skill folder (for example
 | Plugin | Version | What it does | Needs |
 | --- | --- | --- | --- |
 | [`launch-announcement`](plugins/launch-announcement) | 0.1.0 | The short post that launches a product, a version or a feature: a promise, one line per benefit with its emoji, a closing line and a link, checked against what is released | Nothing |
-| [`launch-showcase`](plugins/launch-showcase) | 0.1.0 | A horizontal launch showcase (1920x1080, 60 to 90 s) for a UI product made of its real React components, rendered frame by frame in HyperFrames and cut to the music: beat map, stage template, span renders, review rounds | Node.js 20, pnpm, ffmpeg, python3, a React product |
-| [`launch-film`](plugins/launch-film) | 0.1.0 | A vertical launch film (1080x1920, 60 to 75 s) cut to music for any product: script formula, licensed footage, beat measurement, an EDL, a three stage ffmpeg and HyperFrames render, review rounds | Node.js 20, pnpm, ffmpeg, python3 |
+| [`launch-showcase`](plugins/launch-showcase) | 0.1.0 | A horizontal launch showcase (1920x1080, 60 to 90 s) for a UI product made of its real React components, rendered frame by frame in HyperFrames and cut to the music: beat map, stage template, span renders, review rounds | Node.js 20 or later, pnpm, ffmpeg, python3 with numpy and Pillow, React 19 components |
+| [`launch-film`](plugins/launch-film) | 0.1.0 | A vertical launch film (1080x1920, 60 to 75 s) cut to music for any product: script formula, licensed footage, beat measurement, an EDL, a three stage ffmpeg and HyperFrames render, review rounds | Node.js 20 or later, pnpm, ffmpeg, python3 with numpy and Pillow |
 
 ## How it is organized
 

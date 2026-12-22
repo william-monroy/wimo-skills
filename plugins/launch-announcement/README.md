@@ -14,8 +14,10 @@ Introducing Lantern 3 :fire:
 Turn any feature on for one person, one team or everyone, and take it back in a click. For everyone who ships, and for the agents that ship with you
 
 :bulb: Flags → A page per flag with who sees it, since when and why
+:busts_in_silhouette: Audiences → By person, team or percentage, saved & reusable
 :rewind: Undo → Every change has its own history and one button to go back
 :zap: Speed → A change reaches open pages in under a second
+:art: Dashboard → Brand new, light & dark, search with ⌘K
 :robot_face: AI → MCP Server, so your agents can create and check flags
 
 Ship it dark. Light it up when you want :rocket:

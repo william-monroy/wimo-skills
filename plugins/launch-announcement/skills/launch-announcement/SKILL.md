@@ -10,7 +10,7 @@ metadata:
 # Launch announcement
 
 The post makes people want to open the product. The changelog tells them everything that changed.
-This skill writes the first and links to the second.
+This skill writes the first.
 
 ## 1. Collect the facts
 
@@ -22,9 +22,14 @@ Read the changelog, the README and whatever notes the user has. Sort every fact 
 | **The first reply** | What a reader must do or know before updating: a breaking change, a new sign-in, an unsigned installer, where to get access |
 | **Nowhere** | Whatever is unreleased or "almost done", internal limits, names of clients or colleagues, incidents, how the thing was built |
 
-A number goes in with the words that make it true ("the next preview gets its web bundle in 6
-seconds", not "previews in 6 seconds"). One that needs a paragraph to be fair stays out. "Found" is
+A number goes in with the words that make it true ("a change reaches open pages in under a
+second", not "instant everywhere"). One that needs a paragraph to be fair stays out. "Found" is
 not "freed", a dry run is not a result, and a slow first run on a busy machine is not a "before".
+
+"Released" means in a dated version of the changelog or a published release, not merged or described in
+the README. The post covers what its readers have not been told yet: a 2.1 can include what came in
+2.0 if nobody announced it. Something released that takes work to get (build it yourself, ask for access)
+is in the post, and how to get it is in the first reply.
 
 If the user gives an earlier announcement as the model, keep its skeleton, its emoji style and its
 sign-off, and replace only the content.
@@ -38,7 +43,7 @@ Introducing <Product> <version> :fire:
 
 :emoji: <Area> → <benefit, benefit & benefit>
 :emoji: <Area> → <...>
-(5 to 8 lines, the strongest first, the one for agents or developers last)
+(5 to 8 lines, the strongest first; if there is one for agents or developers, it goes last)
 
 <The promise again in under ten words> :rocket:
 
@@ -46,37 +51,47 @@ take a look: <one link>
 ```
 
 - 80 to 140 words in all. It is read on a phone, between two other messages.
-- **The promise is about the reader**, not about the release: "A whole staging of your own, yours to
-  break", not "2.0 is our biggest update yet".
+- **The promise is about the reader**, not about the release: "Take any change back in a
+  click", not "3.0 is our biggest update yet".
 - **Area** is one or two plain words (Dashboard, Desktop app, Performance, Recovery, AI). What
   follows the arrow is a fragment of at most 15 words, with the real names of things and no final
   period. One line per area: merge two that say the same.
-- **The emoji** shows the area, one per line, none repeated. Slack shortcodes (`:zap:`) in Slack.
+- **A fix** gets a line only if most readers suffered the problem. The rest are for the changelog.
+- **The emoji** shows the area, one per line, none repeated. Slack shortcodes (`:zap:`) in Slack,
+  Unicode emoji everywhere else.
 - **The closing line** is the one people will quote. If there is a video, use its last line.
-- **The link** opens for the people who will read it. One link.
+- **One link**, to where the reader opens the product or its docs, and it opens for the people who will
+  read it. The changelog only when there is nothing better.
 
 ## 3. Write the first reply, if there is something for it
 
-Two to four short lines, posted as the first reply in the thread, with the facts from the second row
+Two to four short lines for the user to post as the first reply in the thread, with the facts from the second row
 of the table. Without such facts there is no reply.
 
 ## 4. Check, then deliver
 
-- Every line of the post points to a line in the changelog or the notes. Remove the ones that do not.
+- Every claim of the post points to a line in the changelog or the notes. Remove the ones that do not.
 - Nothing from the third row of the table is in the post or in the reply.
 - No em dashes, no "excited to announce", "game-changing", "seamless" or "10x".
 
 Deliver the post in a code block, so it pastes as it is, then the first reply in another. After them,
 at most three bullets for the person who posts it: only what they must decide or fix, such as a link
 that part of the audience cannot open. Offer the other languages or channels in one line.
+The user posts it: never send it to a channel yourself unless they ask.
 
 If the user wants it on the clipboard on macOS, set the encoding or the arrows and accents break:
-`LC_ALL=en_US.UTF-8 pbcopy < post.txt`, and compare with `pbpaste`.
+`LC_ALL=en_US.UTF-8 pbcopy < post.txt`, and compare with `LC_ALL=en_US.UTF-8 pbpaste`.
 
 ## Example
 
-Facts: a changelog of a feature flag service, 3.0.0, with "Scheduled rollouts" still under
-Unreleased and a note that says "tested by the Acme team, max 200 flags per project for now".
+The facts of a feature flag service, from its changelog and the engineer's notes:
+
+- 3.0.0, released: a page per flag with who sees it, since when and why; saved audiences by person,
+  team or percentage; a history with one button to undo; a new dashboard with light and dark modes and
+  search with ⌘K; an MCP server that creates and checks flags.
+- Measured: a change reaches open pages in 0.8 s at the 95th percentile.
+- The SDK requires Node 22. Flags from 2.x keep working. Access is requested in #platform.
+- Unreleased: scheduled rollouts. Notes: "tested by the Acme team", "max 200 flags per project for now".
 
 ```text
 Introducing Lantern 3 :fire:
