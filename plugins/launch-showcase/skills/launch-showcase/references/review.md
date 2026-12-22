@@ -2,7 +2,7 @@
 
 ## Stills are not enough
 
-`pnpm run stills <times>` loads a fresh page for each time. It is the fastest way to check layout and
+`pnpm run stills <times>` jumps from one time to the next in one page. It is the fastest way to check layout and
 copy, but it never shows what builds up when frames are painted in order: ghosts of earlier
 scenes, animations stuck at their start, a span frozen by an exception, a crossfade between dark
 and light. Every round ends on a real render of the parts that changed:
@@ -22,10 +22,13 @@ Before a full render, check that a frame does not depend on how it was reached. 
 the riskiest scenes (3D, typing, morphs) two ways and compare:
 
 ```sh
-pnpm run stills 9.5,13 --open-at 9.5 --stills-dir renders/same/fresh
-pnpm run stills 9.5,13 --play --stills-dir renders/same/played
-python3 -I tools/samecheck.py renders/same/fresh renders/same/played
+pnpm run stills 13 --open-at 13 --stills-dir renders/same/fresh-13
+pnpm run stills 13 --play --stills-dir renders/same/played-13
+python3 -I tools/samecheck.py renders/same/fresh-13 renders/same/played-13
 ```
+
+One time per comparison: only the first still of a command comes from a fresh page. Give each time its
+own folder, because every run empties the one it writes to.
 
 `DIFF` means something in the scene keeps state between frames or reads a clock.
 

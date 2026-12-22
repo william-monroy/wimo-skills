@@ -33,7 +33,8 @@ whole film, and a turn where things go wrong and the product brings them back.
 
 ## Before you start
 
-- Read the format's reference, then the brand and copy parts of `references/structure.md`, and
+- Read the format's reference, then the brand part of `references/structure.md` (and its copy
+  part for a showcase), and
   `references/stage.md` (how a scene is written and what breaks determinism) in full.
 - New project: `scripts/new-project.sh <dir>`, then `pnpm install` inside it. `pnpm run stage` and
   `pnpm run stills 2,6,10,14,18` render the demo scenes as they are, which proves the setup.
@@ -69,8 +70,8 @@ whole film, and a turn where things go wrong and the product brings them back.
    `tb(beat)`. Real components only; draw by hand only what the product does not have (statements,
    the logo animation, diagrams). Patterns and traps in `references/stage.md`.
 5. **Stills, then real renders.** `pnpm run stage`, `pnpm run stills <times>` for layout and copy. A
-   red frame means the stage did not load, and says why. Check that frames repeat: render the same
-   times with `--open-at <s>` and with `--play`, and compare them with `tools/samecheck.py`. Then a
+   red frame means the stage did not load, and says why. Check that frames repeat: render a time
+   with `--open-at` and with `--play`, and compare both with `tools/samecheck.py` (`references/review.md`). Then a
    real span render (`pnpm run render --from a --to b --no-join`) of every part you changed: some
    faults only appear when frames are painted in sequence (see `references/review.md`).
 6. **Full render and finish.** `pnpm run music`, `pnpm run render --no-join`, `pnpm run join`,
@@ -89,7 +90,7 @@ Write and take stills on the laptop; send full renders to a machine that can be 
 one. Push the branch, copy what git ignores (the built stage, the sound, licensed fonts and images),
 compare checksums on both sides, and render there. No GPU is needed, WebGL included. If HyperFrames
 does not find its browser on a server, the cache folder may be writable by the group: set
-`HYPERFRAMES_CACHE_DIR` to a folder with mode 700 and run `pnpm exec hyperframes browser ensure`.
+`HYPERFRAMES_CACHE_DIR` to a folder with mode 700, inside folders only you can write to, and run `pnpm exec hyperframes browser ensure`.
 
 ## Rules that keep it working
 

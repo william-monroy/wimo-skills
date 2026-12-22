@@ -11,7 +11,7 @@
 // music.effects = [{ "file": "assets/showcase/music/click.mp3", "beat": 16, "gain": -12 }] lays
 // effects over the track. "beat" is the film beat where the effect is heard ("at", in seconds,
 // instead, for one off the grid), "gain" is in dB, "peak" is where its attack is inside the file
-// (default 0), and "from" and "to" trim the file (seconds).
+// (default: "from", or 0 without it), and "from" and "to" trim the file (seconds).
 //
 // The whole mix takes one gain to music.loudness LUFS, so a quiet passage stays quiet, and a
 // limiter holds the peaks under music.truePeak dBTP.
@@ -96,5 +96,6 @@ await heavy("music", () => {
   const r = run(["-v", "error", "-y", ...inputs, "-filter_complex", `${mix},volume=${gain.toFixed(2)}dB,${limiter}`, "-c:a", "pcm_s24le", OUT], { stdio: "inherit" });
   if (r.status !== 0) throw new Error("the mix failed");
   const out = measure(["-i", OUT, "-af", probe]);
+  if (Math.abs(I - Number(out.input_i)) > 0.5) console.warn(`music: ${out.input_i} LUFS, not ${I}: the peaks stop it from going louder. Use a denser track or a lower music.loudness`);
   console.log(`music: ${DURATION} s, ${effects.length} effect(s), gain ${gain.toFixed(2)} dB, ${out.input_i} LUFS, ${out.input_tp} dBTP -> ${OUT}`);
 });

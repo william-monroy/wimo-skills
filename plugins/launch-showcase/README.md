@@ -48,8 +48,8 @@ appear on screen. You approve a one page treatment before any scene is written.
 - HyperFrames 0.9.65, GSAP, Vite and Tailwind CSS, installed by the project template on
   `pnpm install`
 
-Tested on macOS (Apple silicon); the full renders also on a Linux server without a GPU. The heavy
-steps run one at a time at low priority.
+The template is tested on macOS (Apple silicon). Two of the films behind this skill were also rendered in
+full on a Linux server without a GPU. The heavy steps run one at a time at low priority.
 
 ## Start a project
 

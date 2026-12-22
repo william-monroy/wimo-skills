@@ -8,11 +8,12 @@
 //     a review render and goes to renders/review/, where join.mjs never looks. A --no-join render
 //     of the whole film first removes the old spans.
 //   node scripts/render.mjs --stills 3.2,9.5 [--stills-dir <dir>] [--lang en]
-//     writes stills at film times into <dir>/<lang>/. Each still loads a fresh page, so stills do
-//     not show what only a sequential render shows (state left over from earlier frames): always
-//     review a real render too. With --stills, --open-at s opens the page at film time s (as a
-//     span does) and --play paints every frame up to each still first. The two ways to reach a
-//     frame must give the same picture: tools/samecheck.py compares two folders of stills.
+//     writes stills at film times (snapped to the frame) into <dir>/<lang>/. The stills of one
+//     command share a page and jump from one time to the next, so they do not show what only a
+//     sequential render shows (state left over from earlier frames): always review a real render
+//     too. With --stills, --open-at s opens the page at film time s (as a span does) and --play
+//     paints every frame up to each still first. The two ways to reach a frame must give the same
+//     picture: tools/samecheck.py compares two folders of stills.
 // The picture is rendered in spans of at most --span seconds, each a separate render of a mount
 // under .hyperframes/mount/showcase/, joined afterwards. Every heavy command goes through the
 // heavy lock (FILM_HEAVY_LOCK) at background priority with one worker.
@@ -30,14 +31,17 @@ const crf = takeFlag(args, "--crf") ?? "10";
 const stills = takeFlag(args, "--stills");
 const stillsDir = takeFlag(args, "--stills-dir") ?? ".hyperframes/stills";
 const play = args.includes("--play");
-const openAt = Number(takeFlag(args, "--open-at") ?? 0);
-if (!stills && (play || openAt)) throw new Error("--play and --open-at go with --stills");
+const openAtFlag = Number(takeFlag(args, "--open-at") ?? 0);
+if (!stills && (play || openAtFlag)) throw new Error("--play and --open-at go with --stills");
 const duration = filmDuration();
 const from = Number(takeFlag(args, "--from") ?? 0);
 const to = Number(takeFlag(args, "--to") ?? duration);
 const noJoin = args.includes("--no-join");
 const FPS = config.fps ?? 30;
 const NAME = config.name ?? "showcase";
+/** The time of the frame nearest to s: the page only paints whole frames. */
+const snap = (s) => Math.round(s * FPS) / FPS;
+const openAt = snap(openAtFlag);
 
 const SEQUENCE = "sequences/showcase.html";
 const STAGE = "assets/showcase/stage/stage.js";
@@ -77,7 +81,7 @@ function hyperframes(label, argv) {
 
 if (stills) {
   const times = stills.split(",").map((t) => {
-    const at = Number(t) - openAt;
+    const at = snap(Number(t)) - openAt;
     if (!(at >= 0)) throw new Error(`still ${t} is before --open-at ${openAt}`);
     return Number(at.toFixed(4));
   });

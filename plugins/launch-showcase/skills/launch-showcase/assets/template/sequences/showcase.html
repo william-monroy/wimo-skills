@@ -36,7 +36,11 @@
         note.style.cssText = "position:absolute;inset:0;margin:0;padding:80px;background:#b00020;color:#fff;font:36px monospace;white-space:pre-wrap;z-index:99";
         document.getElementById("root").appendChild(note);
       };
-      window.addEventListener("error", (event) => window.stageFailed(event.error || event.message));
+      window.addEventListener("error", (event) => {
+        // Only a failure to load: later errors are logged, and the ResizeObserver notice is harmless.
+        if (window.stageReady || /^ResizeObserver loop/.test(event.message)) return;
+        window.stageFailed(event.error || event.message);
+      });
     </script>
     <script src="assets/vendor/gsap.min.js"></script>
     <script src="assets/showcase/stage/stage.js"></script>
@@ -85,6 +89,7 @@
           stage = await ShowcaseStage.mount(document.getElementById("stage"), LANG);
           await document.fonts.ready;
           stage.paint(FROM);
+          window.stageReady = true;
         })().catch(window.stageFailed);
         if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
       })();

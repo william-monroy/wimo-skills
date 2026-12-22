@@ -61,7 +61,7 @@ show the real screen that solves it.
 
 ### Words
 
-- Statements of one to five words, a verb if possible, one at a time, on screen at least 0.8 s (two
+- Statements of one to five words (the promise may have six), a verb if possible, one at a time, on screen at least 0.8 s (two
   beats at 120 BPM).
 - The words say what it means to the viewer and the screen shows how it works. "Be anyone." over the
   screen of test accounts, not "Test accounts with roles".
