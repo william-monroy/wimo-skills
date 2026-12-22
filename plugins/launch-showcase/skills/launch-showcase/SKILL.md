@@ -1,17 +1,17 @@
 ---
 name: launch-showcase
-description: Makes a horizontal launch showcase (1920x1080, 30 fps, 60 to 90 s) for a UI product, a component library, a design system or an app, built from the product's REAL React components rendered frame by frame inside HyperFrames and cut to the beats of the music. Macro shots and 3D tilts over live components, a mosaic that switches states on the beat, a typed prompt, product screens that assemble themselves, theme and language swaps, statements on a dark surface, a closing count and the logo. Covers the whole process, from the script and the beat map to the deterministic stage (state and paint per scene), the music edit, span renders under a shared lock, the finish and the review rounds on real renders. Use when the user asks for a launch video, a product showcase, a promo of a component library or design system, a 16:9 video made from real UI, a video like a framework or app launch, or to recreate this kind of showcase for another product.
+description: Makes a horizontal product video (1920x1080, 30 fps) from the product's REAL React components and screens, rendered frame by frame in HyperFrames and cut to the beats of the music. Three formats, a launch showcase of a component library, design system or platform (60 to 90 s), a story film for a new version of an app or tool with a problem, a turn and a payoff (45 to 65 s), and a short about a single feature (20 to 35 s). Covers the whole process, from choosing the format and writing the treatment to the deterministic stage, music and effects, span renders, the finish and the review on real renders. Use when the user asks for a launch video, a product video or promo, a video of the news in a release, a teaser of one feature, a demo made from real UI, a 16:9 video like a framework or app launch, or to recreate one of these for another product. In Spanish, "un video para presentar la v2", "un video de las novedades", "un video corto de esta función".
 license: Apache-2.0. See LICENSE and NOTICE at the repository root
 compatibility: Needs ffmpeg, Node.js 20+ with pnpm, python3 with numpy and Pillow, React 19 components, and HyperFrames 0.9.65 (installed by the template). Tested on macOS.
 metadata:
   author: William Monroy
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
-# Launch showcase (16:9, real components, cut to the music)
+# Launch showcase, story and feature short (16:9, real UI, cut to the music)
 
-A recipe proven on a shipped 85 second showcase of a React component library. The picture is
-not a screen recording and not a mockup: a small React app (the stage) renders the product's own
+A recipe proven on three shipped films: an 85 second showcase of a React component library, a 61
+second story about a new version of an app, and a 34 second short on one feature. The picture is not a screen recording and not a mockup: a small React app (the stage) renders the product's own
 components, and HyperFrames seeks it frame by frame. Every frame is a function of the film time,
 so any frame can be rendered, in any order, at full quality.
 
@@ -20,9 +20,20 @@ directory. Paths under `tools/`, `stage/`, `sequences/`, `assets/showcase/`, `re
 `pnpm run ...` commands are inside the project that `scripts/new-project.sh` creates (it copies
 `assets/template/` into the project and the Python tools and `heavy.sh` into `tools/`).
 
+## Choose the format first
+
+| The user has | Format | Read |
+| --- | --- | --- |
+| A catalogue of parts: a library, a design system, a platform | Showcase, 60 to 90 s | `references/structure.md` |
+| A new version of an app or a tool, or "a video of the news" | Story, 45 to 65 s | `references/formats.md`, Story |
+| One feature | Feature short, 20 to 35 s | `references/formats.md`, Feature short |
+
+A story is not a showcase with a sad opening: it has a promise, one object that runs through the
+whole film, and a turn where things go wrong and the product brings them back.
+
 ## Before you start
 
-- Read `references/structure.md` (the sections, the beat map, the copy) and
+- Read the format's reference, then the brand and copy parts of `references/structure.md`, and
   `references/stage.md` (how a scene is written and what breaks determinism) in full.
 - New project: `scripts/new-project.sh <dir>`, then `pnpm install` inside it. `pnpm run stage` and
   `pnpm run stills 2,6,10,14,18` render the demo scenes as they are, which proves the setup.
@@ -36,16 +47,20 @@ directory. Paths under `tools/`, `stage/`, `sequences/`, `assets/showcase/`, `re
 
 1. **Brief and facts.** Product name exactly as written, version, what it has today (counts of
    components, charts, languages, integrations), audience, languages of the film, brand (colors,
-   fonts, logo, what never goes on screen). Only what is published today goes on screen.
+   fonts, logo, what never goes on screen). Only what is published today goes on screen. Every
+   number keeps its source and its condition. Then the treatment, on one page, with the seven parts
+   listed in `references/formats.md`, approved by the person who asked for the film before any code.
 2. **Music.** Instrumental, licensed for the use (read the license, record it next to the track).
    Measure the grid: `python3 -I tools/music.py <track> beats.json`. Never trust a catalogue
    BPM. To shorten it, cut whole bars between downbeats and check the join with
    `python3 -I tools/cutcheck.py <track> <bpm> <phase> <from> <to>`. The grid lives only in
-   `showcase.config.json` (`music.bpm`, `music.phase`); the stage reads it from there. `phase` is
+   `showcase.config.json` (`music.bpm`, `music.phase`); the stage reads it from there. Effects on
+   the action go in `music.effects`. `phase` is
    the time in seconds of beat 0, a downbeat, in the edited track: run `music.py` on the edited
    track (`pnpm run music` writes it) and take `downbeats[0]`, the first downbeat
    (`beats[downbeatPhase]`), not `downbeatPhase`, which is an index.
-3. **Beat map.** Sections in beats (`references/structure.md`): intro and logo, mosaic, a stop bar
+3. **Beat map.** For a story or a short, the parts of `references/formats.md` in beats. For a
+   showcase, the sections of `references/structure.md`: intro and logo, mosaic, a stop bar
    statement, a run of one component family per 4 beats, a break statement, the agent or workflow
    part, a full screen assembling, a break, accessibility and languages, theming, the count, the
    statements and the end. Write it as a table of beats before any code.
@@ -53,7 +68,9 @@ directory. Paths under `tools/`, `stage/`, `sequences/`, `assets/showcase/`, `re
    `state(t)` for discrete states, `paint(t)` for camera and entrances, everything placed with
    `tb(beat)`. Real components only; draw by hand only what the product does not have (statements,
    the logo animation, diagrams). Patterns and traps in `references/stage.md`.
-5. **Stills, then real renders.** `pnpm run stage`, `pnpm run stills <times>` for layout and copy. Then a
+5. **Stills, then real renders.** `pnpm run stage`, `pnpm run stills <times>` for layout and copy. A
+   red frame means the stage did not load, and says why. Check that frames repeat: render the same
+   times with `--open-at <s>` and with `--play`, and compare them with `tools/samecheck.py`. Then a
    real span render (`pnpm run render --from a --to b --no-join`) of every part you changed: some
    faults only appear when frames are painted in sequence (see `references/review.md`).
 6. **Full render and finish.** `pnpm run music`, `pnpm run render --no-join`, `pnpm run join`,
@@ -65,6 +82,14 @@ directory. Paths under `tools/`, `stage/`, `sequences/`, `assets/showcase/`, `re
    the beat (`python3 -I tools/beatcheck.py <video> <bpm> <phase>`), loudness.
 8. **Other languages.** Only after the first language is approved: the copy is per scene, the
    locale goes through `integrations.tsx`, and dates, money and component labels follow it.
+
+## Where to render
+
+Write and take stills on the laptop; send full renders to a machine that can be busy, if there is
+one. Push the branch, copy what git ignores (the built stage, the sound, licensed fonts and images),
+compare checksums on both sides, and render there. No GPU is needed, WebGL included. If HyperFrames
+does not find its browser on a server, the cache folder may be writable by the group: set
+`HYPERFRAMES_CACHE_DIR` to a folder with mode 700 and run `pnpm exec hyperframes browser ensure`.
 
 ## Rules that keep it working
 
@@ -87,9 +112,11 @@ directory. Paths under `tools/`, `stage/`, `sequences/`, `assets/showcase/`, `re
 ## Files
 
 - `assets/template/`: the project (stage, sequence page, scripts, config).
-- `references/structure.md`: sections, beat map, copy and brand rules.
+- `references/formats.md`: the story and the feature short, real app screens, unfinished features, sound.
+- `references/structure.md`: the showcase's sections and beat map, copy and brand rules.
 - `references/stage.md`: scene anatomy, library wiring, camera, traps and their fixes.
 - `references/review.md`: review rounds, checklists, what only a real render shows.
 - `scripts/`: `new-project.sh`, `music.py` (grid), `cutcheck.py` (music cut), `beatcheck.py`
-  (cuts on the beat), `sheet.py` (contact sheets), `heavy.sh` (the lock for shell commands).
+  (cuts on the beat), `samecheck.py` (a frame is the same however it is reached), `sheet.py`
+  (contact sheets), `heavy.sh` (the lock for shell commands).
   `new-project.sh` copies the Python tools and `heavy.sh` into the project's `tools/`.

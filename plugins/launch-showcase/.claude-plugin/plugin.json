@@ -1,8 +1,8 @@
 {
   "name": "launch-showcase",
   "displayName": "Launch Showcase",
-  "version": "0.1.0",
-  "description": "Make a horizontal launch showcase (1920x1080, 60 to 90 s) for a UI product or component library from its real React components, rendered frame by frame in HyperFrames and cut to the beats of the music",
+  "version": "0.2.0",
+  "description": "Make a horizontal product video (1920x1080) from the product's real React components and screens, cut to the music: a launch showcase (60 to 90 s), a story film for a new version (45 to 65 s) or a short about one feature (20 to 35 s)",
   "author": {
     "name": "William Monroy",
     "url": "https://github.com/william-monroy"
@@ -10,5 +10,5 @@
   "homepage": "https://github.com/william-monroy/wimo-skills/tree/main/plugins/launch-showcase",
   "repository": "https://github.com/william-monroy/wimo-skills",
   "license": "Apache-2.0",
-  "keywords": ["video", "showcase", "launch", "hyperframes", "react", "components", "design-system", "motion", "music"]
+  "keywords": ["video", "showcase", "launch", "story", "feature", "product-video", "demo", "hyperframes", "react", "components", "design-system", "motion", "music"]
 }

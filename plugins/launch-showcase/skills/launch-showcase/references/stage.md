@@ -73,8 +73,19 @@ export const demo = scene<State>({
 | Images missing in the render | Remote URLs | Download once into `assets/showcase/` and reference them relatively |
 | A color looks wrong in one mode | A token of the library | Swap the variant in the film, note the token and value for the library's owners |
 
+## From the demo to your film
+
+- Replace the demo: add your scenes to `stage/src/scenes/`, change the imports and the list in
+  `stage/src/scenes/index.ts`, and delete `demo.tsx`.
+- Put in the brand's colors: `SURFACE`, `ACCENT` and `GLOW` in `stage/src/scenes/statement.tsx`, and the
+  background of the page in `sequences/showcase.html`.
+- Stills land in `.hyperframes/stills/<lang>/` (or in `--stills-dir`), one `frame-NN-at-<t>s.png` per
+  time and a contact sheet. With `--open-at`, `<t>` counts from there.
+
 ## Fonts
 
 `sequences/showcase.html` declares `ShowcaseSans`, `ShowcaseMono` and `ShowcaseSerif`; point
 them at the brand's files in `assets/showcase/fonts/` and keep licensed fonts out of public
-repositories. A missing font silently falls back: check the stills.
+repositories. A missing font silently falls back: check the stills. If the library's stylesheet
+names a font of its own, set that variable to one of these families in the `@theme inline` block of
+`stage/src/stage.css`; otherwise HyperFrames looks for a substitute on the network.

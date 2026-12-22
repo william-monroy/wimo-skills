@@ -18,6 +18,17 @@ grid's limits (`--from 25 --to 50 --no-join`), then `pnpm run join` (it stops on
 overlap) and `pnpm run finish`. A `--no-join` render of the whole film removes the old spans
 first.
 
+Before a full render, check that a frame does not depend on how it was reached. Take the times of
+the riskiest scenes (3D, typing, morphs) two ways and compare:
+
+```sh
+pnpm run stills 9.5,13 --open-at 9.5 --stills-dir renders/same/fresh
+pnpm run stills 9.5,13 --play --stills-dir renders/same/played
+python3 -I tools/samecheck.py renders/same/fresh renders/same/played
+```
+
+`DIFF` means something in the scene keeps state between frames or reads a clock.
+
 Look at the sheet, then at full size frames of every scene (`ffmpeg -ss <t> -i <file> -frames:v 1`).
 
 ## Checklist per round
@@ -32,6 +43,8 @@ Look at the sheet, then at full size frames of every scene (`ffmpeg -ss <t> -i <
 - No ghost frames, no gray dissolves, no empty frames at scene starts (3 fps sheet of the render).
 - Cuts on the beat: `python3 -I tools/beatcheck.py <video> <bpm> <phase>` (in the project); within one frame is
   on the beat, two or three frames early still reads as on it, late does not.
+- A story: the promise is said, the object is there from the first shot to the last, the turn is felt
+  with the sound off, no warning or requirement is on screen, and nothing unreleased is in it.
 - Sound: `ffmpeg -i <final> -af ebur128=peak=true -f null -` gives about -14 LUFS and a peak
   under -0.5 dBFS.
 - The delivery file: 1920x1080, the planned fps and duration, H.264 High yuv420p, AAC 48 kHz.
