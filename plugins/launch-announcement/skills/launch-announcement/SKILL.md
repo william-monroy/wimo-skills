@@ -14,7 +14,8 @@ This skill writes the first.
 
 ## 1. Collect the facts
 
-Read the changelog, the README and whatever notes the user has. Sort every fact into one of three:
+Read the changelog (or the release notes, whichever tells more), the README and whatever notes the
+user has. Sort every fact into one of three:
 
 | Goes in | What |
 | --- | --- |
@@ -31,6 +32,11 @@ the README. The post covers what its readers have not been told yet: a 2.1 can i
 2.0 if nobody announced it. Something released that takes work to get (build it yourself, ask for access)
 is in the post, and how to get it is in the first reply.
 
+If a version brings fewer than four things worth a line, say so and offer two ways out: a post about
+its one big thing, with three lines, or one that gathers the versions since the last announcement and is
+titled with the product and the theme, not the number. If you cannot tell what was announced before, write the
+post for this version and ask.
+
 If the user gives an earlier announcement as the model, keep its skeleton, its emoji style and its
 sign-off, and replace only the content.
 
@@ -43,7 +49,7 @@ Introducing <Product> <version> :fire:
 
 :emoji: <Area> → <benefit, benefit & benefit>
 :emoji: <Area> → <...>
-(5 to 8 lines, the strongest first; if there is one for agents or developers, it goes last)
+(5 to 8 lines, the strongest first; those for agents or developers go last)
 
 <The promise again in under ten words> :rocket:
 
