@@ -8,6 +8,20 @@
   },
   "plugins": [
     {
+      "name": "launch-announcement",
+      "source": "./plugins/launch-announcement",
+      "description": "Write the short post that launches a product or a version in Slack, Teams, email or social, with every claim checked against what is released",
+      "category": "creative",
+      "keywords": [
+        "announcement",
+        "launch",
+        "release",
+        "slack",
+        "post",
+        "copywriting"
+      ]
+    },
+    {
       "name": "launch-film",
       "source": "./plugins/launch-film",
       "description": "Make a vertical launch film cut to music: licensed footage, one word per beat, a typed wordmark, a three stage ffmpeg and HyperFrames pipeline",
