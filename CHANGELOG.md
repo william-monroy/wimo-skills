@@ -9,7 +9,8 @@ changelog in `plugins/<plugin>/CHANGELOG.md`. The format follows
 
 ### Added
 
-- `pause-work` 0.1.0 in the catalogue, the first skill that is not about launches.
+- `pause-work` 0.1.1 in the catalogue, the first skill that is not about launches. It was tagged at
+  0.1.0 first and corrected the same day after review.
 
 ## [0.2.0] - 2026-12-22
 
