@@ -1,7 +1,7 @@
 # Resume file template
 
-One file per session, named for the session (for example `RESUME-<session>.md`), in a durable folder
-of the project. Append a new `## Pause` section each time. Do not rewrite the earlier ones.
+One file per session, named for the session's name or id (for example `RESUME-<session>.md`), in a
+durable folder of the project. Append a new `## Pause` section each time. Do not rewrite the earlier ones.
 
 ```markdown
 ## Pause <date and time, with the time zone>
@@ -21,7 +21,9 @@ of the project. Append a new `## Pause` section each time. Do not rewrite the ea
 2. <the step after that>.
 
 ### User decisions
-- Still valid: <decisions and permissions that keep holding, with the date they were given>.
+- Still valid: <decisions, and permissions the user gave this session, with the date, the user's
+  words and what would make them stop holding, such as a new head commit>. These are not passed on
+  to other sessions.
 - Still missing: <what the user has not decided yet>.
 
 ### Other sessions
@@ -29,7 +31,8 @@ of the project. Append a new `## Pause` section each time. Do not rewrite the ea
 - <session>: not confirmed yet.
 
 ### Locks
-- Released: <lock names>. Or: still held by <owner>, because <reason>.
+- Released: <lock names>. Or: still held by <owner>, because <reason>. A lock with no recorded owner
+  stays as it is and is listed here.
 ```
 
 ## Rules for filling it in

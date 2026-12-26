@@ -1,7 +1,7 @@
 {
   "name": "pause-work",
   "displayName": "Pause Work",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pause the work of a session and of the agents it coordinates and leave it resumable: nothing half done, locks released, what keeps running recorded, and a resume file per session with the exact next step",
   "author": {
     "name": "William Monroy",
