@@ -16,8 +16,9 @@ The skills follow the open [Agent Skills](https://agentskills.io) format (a fold
 | A horizontal video that tells the news of a version of my app | [`launch-showcase`](plugins/launch-showcase), story | "A video to present version 2 of the app" |
 | A short horizontal video about one feature | [`launch-showcase`](plugins/launch-showcase), feature short | "A short video about the new command palette" |
 | A vertical film of footage and words, cut to music, for social | [`launch-film`](plugins/launch-film) | "Make a launch film for our product" |
+| To stop work, mine and my other agents', and pick it up again exactly where it was left | [`pause-work`](plugins/pause-work) | "Pause the work, I'm leaving, leave everything resumable" |
 
-They work together: make the video, then the post that carries it.
+The launch skills work together: make the video, then the post that carries it.
 
 ## Install
 
@@ -28,6 +29,7 @@ claude plugin marketplace add william-monroy/wimo-skills
 claude plugin install launch-announcement@wimo-skills
 claude plugin install launch-showcase@wimo-skills
 claude plugin install launch-film@wimo-skills
+claude plugin install pause-work@wimo-skills
 ```
 
 Restart Claude Code, then ask in your own words, in English or Spanish: each skill loads by itself
@@ -51,6 +53,7 @@ Without Claude Code, copy a skill folder (for example
 | [`launch-announcement`](plugins/launch-announcement) | 0.1.0 | The short post that launches a product, a version or a feature: a promise, one line per benefit with its emoji, a closing line and a link, checked against what is released | Nothing |
 | [`launch-showcase`](plugins/launch-showcase) | 0.2.0 | A horizontal product video (1920x1080) made of the product's real React components and screens and cut to the music, in three formats: showcase (60 to 90 s), story of a new version (45 to 65 s) and feature short (20 to 35 s). Treatment, beat map, stage template, sound, span renders, review rounds | Node.js 20 or later, pnpm, ffmpeg, python3 with numpy and Pillow, React 19 components |
 | [`launch-film`](plugins/launch-film) | 0.1.0 | A vertical launch film (1080x1920, 60 to 75 s) cut to music for any product: script formula, licensed footage, beat measurement, an EDL, a three stage ffmpeg and HyperFrames render, review rounds | Node.js 20 or later, pnpm, ffmpeg, python3 with numpy and Pillow |
+| [`pause-work`](plugins/pause-work) | 0.1.0 | Pauses a session and the agents it coordinates and leaves the work resumable: nothing half done, locks released, what keeps running recorded with its id, a resume file per session with the exact next step, and a verified resume | Nothing |
 
 ## How it is organized
 

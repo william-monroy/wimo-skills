@@ -51,6 +51,21 @@
         "react",
         "components"
       ]
+    },
+    {
+      "name": "pause-work",
+      "source": "./plugins/pause-work",
+      "description": "Pause the work of a session and of the agents it coordinates and leave it resumable: nothing half done, locks released, what keeps running recorded, and a resume file per session with the exact next step",
+      "category": "productivity",
+      "keywords": [
+        "pause",
+        "resume",
+        "handoff",
+        "sessions",
+        "agents",
+        "checkpoint",
+        "workflow"
+      ]
     }
   ]
 }

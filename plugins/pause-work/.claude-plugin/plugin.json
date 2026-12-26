@@ -1,0 +1,14 @@
+{
+  "name": "pause-work",
+  "displayName": "Pause Work",
+  "version": "0.1.0",
+  "description": "Pause the work of a session and of the agents it coordinates and leave it resumable: nothing half done, locks released, what keeps running recorded, and a resume file per session with the exact next step",
+  "author": {
+    "name": "William Monroy",
+    "url": "https://github.com/william-monroy"
+  },
+  "homepage": "https://github.com/william-monroy/wimo-skills/tree/main/plugins/pause-work",
+  "repository": "https://github.com/william-monroy/wimo-skills",
+  "license": "Apache-2.0",
+  "keywords": ["pause", "resume", "handoff", "sessions", "agents", "checkpoint", "workflow"]
+}
